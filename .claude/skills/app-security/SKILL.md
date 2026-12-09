@@ -20,7 +20,7 @@ Source: `docs/04-agent-console-and-security.md` §4.5, decision D4.
 - CSP `default-src 'self'; connect-src 'self'; script-src 'self'; frame-ancestors 'none'`, plus `nosniff`, `Referrer-Policy` and `Permissions-Policy`.
 
 ## Secrets
-- Only in Functions-scoped env vars. Grep `dist/` in CI for `sk-ant-`, `github_pat_` and the FDC key, and fail if found.
+- Only in Netlify env vars, read only by Functions (the Free plan can't scope them, so the build must never read them). Grep `dist/` in CI for `sk-ant-`, `github_pat_` and the FDC key, and fail if found.
 - Sanitize errors from upstream APIs. Don't log request bodies that contain passwords.
 
 ## Review checklist for any new endpoint

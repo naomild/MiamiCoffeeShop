@@ -46,6 +46,13 @@ Twelve project subagents live in `.claude/agents/`. Each one preloads its skills
 | `menu-data-nutrition-steward` | `menu.json` accuracy: prices, nutrition, allergens, FDA labeling |
 | `bilingual-content-editor` | English and Miami/U.S. Spanish copy, alt text, glossary |
 
+### Each agent's knowledge folder
+Every agent has `knowledge/<agent-name>/` (decision D8):
+- `docs/`: reference notes taken from the official documentation (Claude API, GitHub REST, Netlify, OWASP, MDN, web.dev, Apple HIG, Playwright, FDA, USDA FoodData Central, W3C, Ajv, Claude Code), each with its source link and fetch date.
+- `examples/`: two or three small, correct worked examples. The runnable ones were run; see `knowledge/README.md` for how to run them.
+
+Each agent file starts with **"Before you answer"**: read every file in your knowledge folder first and prefer it over memory. `docs/` still wins over the knowledge folder. The meta-agent-builder keeps the folders current, and `node knowledge/meta-agent-builder/examples/03-check-team.mjs` checks agents, skills and knowledge folders together.
+
 ## How the team works
 
 ### The orchestrator runs experts in parallel
@@ -68,7 +75,7 @@ Twelve project subagents live in `.claude/agents/`. Each one preloads its skills
 
 ### Rules for every agent and session
 - Read `docs/decisions.md` first. Stay within your role. Report real command output, and never claim a check passed without running it.
-- Never put secrets in the repo, client code, logs or chat. Secrets exist only as Netlify environment variables (Functions scope).
+- Never put secrets in the repo, client code, logs or chat. Secrets exist only as Netlify environment variables, read only inside Functions. (On the Free plan Netlify can't scope variables to Functions, so build scripts and client code must never read them; see the open questions in `docs/decisions.md`.)
 - Never give allergy or medical advice, never make nutrient or health claims, and never calculate tax.
 - Any change to allergens, `mayContain`, dietary tags, prices or calories is high-risk: call it out explicitly.
 

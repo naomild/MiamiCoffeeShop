@@ -11,7 +11,7 @@ Decision D5: a fine-grained PAT, no GitHub App for now.
 ## The GitHub token
 - Create it at GitHub → Settings → Developer settings → Fine-grained tokens. **Repository access: only `naomild/MiamiCoffeeShop`. Permissions: Contents read and write** (Metadata read is automatic). Nothing else.
 - Set an **expiration** (for example 90 days). Put a rotation reminder in `docs/decisions.md` or the team calendar about 1 week before expiry.
-- Store it only in the Netlify env var `GITHUB_TOKEN` (Functions scope). Never in the repo, the logs or the chat.
+- Store it only in the Netlify env var `GITHUB_TOKEN`, read only by the Approve Function. Never in the repo, the logs or the chat.
 
 ## If a token or key leaks
 1. Revoke it immediately (GitHub, Claude Console, api.data.gov).

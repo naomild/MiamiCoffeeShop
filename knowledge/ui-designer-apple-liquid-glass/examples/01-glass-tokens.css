@@ -1,0 +1,75 @@
+/* Example: MiamiCoffeeShop color + glass tokens (docs/hig-materials-liquid-glass.md).
+ * In the app: src/styles/tokens.css. 02-contrast-check.mjs parses the two :root blocks below. */
+
+/* @light */
+:root {
+  --color-bg: #FBF7F2;          /* warm paper */
+  --color-surface: #FFFFFF;     /* cards: content layer, no glass */
+  --color-text: #2B1D14;        /* espresso */
+  --color-text-muted: #5C4A3D;
+  --color-accent: #8A3B12;      /* links, focus ring */
+  --color-sold-out: #6B5A4E;    /* always paired with the words "Sold out" */
+  --glass-fill: rgba(255, 255, 255, 0.80); /* 0.72 failed muted text over a black backdrop (4.21:1) */
+  --glass-border: rgba(43, 29, 20, 0.12);
+  --glass-dim: rgba(0, 0, 0, 0.35);    /* HIG: 35% dimming under clear glass over bright photos (controls/icons) */
+  --photo-scrim: rgba(0, 0, 0, 0.55);  /* TEXT over photos: 35% gives only 2.44:1 over white; 0.55 gives 4.5:1+ */
+  --glass-blur: 20px;
+  --radius-control: 12px;
+  --target-min: 44px;
+  --motion-fast: 160ms;
+}
+
+/* @dark */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1C1410;
+    --color-surface: #261B16;
+    --color-text: #F6EEE6;
+    --color-text-muted: #D4C3B5;
+    --color-accent: #F2A774;
+    --color-sold-out: #B9A698;
+    --glass-fill: rgba(28, 20, 16, 0.80);
+    --glass-border: rgba(246, 238, 230, 0.14);
+  }
+}
+
+/* Glass is for the functional layer only: tab bar, top bar, sheets. Never on menu cards. */
+.glass {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Clear variant over a photo: the HIG's 35% dimming layer for icon-only controls... */
+.glass--clear-over-photo { background: linear-gradient(var(--glass-dim), var(--glass-dim)); }
+/* ...and a stronger scrim wherever white TEXT sits on a photo (checked in 02-contrast-check.mjs). */
+.photo-caption { background: var(--photo-scrim); color: #FFFFFF; }
+
+/* Fallbacks: no backdrop-filter, Reduce Transparency, Increase Contrast, forced colors. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--color-surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--color-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .glass { background: var(--color-surface); border-color: var(--color-text); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .glass { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
+}
+
+/* Motion: fade instead of move, and never animate the blur itself (expensive and dizzying). */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[data-state="open"] { animation: sheet-in var(--motion-fast) ease-out; }
+  @keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-state="open"] { animation: fade-in var(--motion-fast) linear; }
+  @keyframes fade-in { from { opacity: 0; } }
+}
+
+.control { min-width: var(--target-min); min-height: var(--target-min); border-radius: var(--radius-control); }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }

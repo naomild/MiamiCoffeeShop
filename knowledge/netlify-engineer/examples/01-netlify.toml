@@ -1,0 +1,44 @@
+# Example 1: a netlify.toml that matches our decisions.
+# Checked by 01-check-netlify-toml.mjs. Sources: knowledge/netlify-engineer/docs/*.md
+# No secrets here: values in netlify.toml live in Git and are NOT available to Functions anyway.
+
+[build]
+  command = "npm run validate:menu && npm test && npm run build && node scripts/build-agents.ts"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # The Console reads agent and skill files at runtime (docs/03-architecture.md).
+  included_files = [".claude/agents/*.md", ".claude/skills/**/SKILL.md", "schemas/menu.schema.json"]
+
+# Static security headers. Functions must set their own (custom headers don't apply to them).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# The service worker and the HTML shell must always revalidate, or updates get stuck.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Hashed build assets never change: cache for a year.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/data/menu.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

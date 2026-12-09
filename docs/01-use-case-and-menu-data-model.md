@@ -105,7 +105,7 @@ The whole menu is small (tens to low hundreds of items), so **search and filteri
 
 **Source:** [FoodData Central API Guide](https://fdc.nal.usda.gov/api-guide)
 
-- **Key:** free from api.data.gov ([sign-up](https://fdc.nal.usda.gov/api-key-signup)). Store it as the Netlify environment variable `FDC_API_KEY`, available to **Functions only**, never the build or the browser.
+- **Key:** free from api.data.gov ([sign-up](https://fdc.nal.usda.gov/api-key-signup)). Store it as the Netlify environment variable `FDC_API_KEY`. Only Functions read it, never the build or the browser. (On the Free plan Netlify can't scope variables to Functions; see the open questions in [decisions.md](decisions.md).)
 - **Rate limit:** the default is **1,000 requests per hour per IP address**. Going over blocks the key for one hour ([API guide](https://fdc.nal.usda.gov/api-guide)). `DEMO_KEY` has much lower limits ([api.data.gov developer manual](https://api.data.gov/docs/developer-manual)), so don't use it in production. Every response includes `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers.
 - **Endpoints:**
   - `GET /fdc/v1/foods/search?query=oat%20milk&dataType=Foundation,SR%20Legacy,Branded&pageSize=5`

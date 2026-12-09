@@ -1,0 +1,36 @@
+{
+  "id": "cortadito",
+  "categoryId": "espresso",
+  "name": { "en": "Cortadito", "es": "Cortadito" },
+  "description": {
+    "en": "Sweetened Cuban espresso cut with an equal splash of steamed whole milk.",
+    "es": "Espresso cubano endulzado con un chorrito igual de leche entera al vapor."
+  },
+  "image": {
+    "src": "/images/menu/cortadito.webp",
+    "alt": {
+      "en": "A small glass of espresso topped with a layer of steamed milk on a saucer.",
+      "es": "Un vasito de espresso con una capa de leche al vapor sobre un platito."
+    },
+    "width": 1200,
+    "height": 900
+  },
+  "temperature": "hot",
+  "sizes": [
+    {
+      "id": "regular",
+      "label": { "en": "Regular", "es": "Regular" },
+      "volumeOz": 4,
+      "priceCents": 275,
+      "nutrition": {
+        "calories": 70, "caffeineMg": 127, "sugarG": 9, "addedSugarG": 6,
+        "source": "estimated", "fdcIds": [169655, 171265, 171891]
+      }
+    }
+  ],
+  "allergens": ["milk"],
+  "mayContain": ["tree-nuts"],
+  "dietaryTags": ["vegetarian"],
+  "modifierGroupIds": ["milk", "extras"],
+  "availability": { "status": "available" }
+}

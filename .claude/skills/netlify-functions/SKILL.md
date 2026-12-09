@@ -14,7 +14,7 @@ import type { Config, Context } from "@netlify/functions";
 export default async (req: Request, context: Context) => Response.json({ ok: true });
 export const config: Config = { path: "/api/example", method: "POST" };
 ```
-Read env vars with `Netlify.env.get("NAME")` (or `process.env.NAME`). Every secret is Functions-scoped only.
+Read env vars with `Netlify.env.get("NAME")` (or `process.env.NAME`). Secrets are read only inside Functions. On the Free plan Netlify can't scope variables to Functions (scopes are Pro/Enterprise), so never read a secret in the build or in client code.
 
 ## Limits
 - **Synchronous: 60 s** (not configurable). Keep chat turns short and stream them.

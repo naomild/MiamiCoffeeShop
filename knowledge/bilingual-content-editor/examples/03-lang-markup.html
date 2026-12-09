@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Example: language markup for the English page (docs/w3c-language-declarations.md).
+     The app swaps html[lang] and every string together when the customer switches language. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Menu · Miami Coffee Shop</title>
+  <!-- No <meta http-equiv="Content-Language">: lang on <html> is the declaration. -->
+  <link rel="alternate" hreflang="es" href="/?lang=es">
+</head>
+<body>
+  <header>
+    <h1>Menu</h1>
+    <!-- The switcher names the target language in that language, and marks it. -->
+    <button type="button" aria-pressed="false"><span lang="es">Español</span></button>
+  </header>
+
+  <article aria-labelledby="cortadito">
+    <!-- Dish names stay as they are; no lang needed when the name is the item's title. -->
+    <h2 id="cortadito">Cortadito</h2>
+    <p>Sweetened Cuban espresso cut with an equal splash of steamed whole milk.</p>
+    <p>$2.75 · ≈ 70 cal</p>
+    <p>Contains: milk</p>
+  </article>
+
+  <!-- A Spanish phrase inside English running text gets its own lang so it is pronounced correctly. -->
+  <p>Ask for it <i lang="es">con espumita</i>: sugar whipped into the first drops of espresso.</p>
+
+  <!-- Attribute and content in different languages: wrap the content (W3C pattern). -->
+  <a href="/?lang=es" title="Spanish"><span lang="es">Ver el menú en español</span></a>
+</body>
+</html>

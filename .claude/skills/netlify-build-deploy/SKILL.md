@@ -16,8 +16,10 @@ Source: `docs/03-architecture.md` §3.3–3.6, decisions D3/D4.
 - `[functions] directory = "netlify/functions"`, `node_bundler = "esbuild"`, `included_files` (agents, skills, schema)
 - Headers: `no-cache` for `/sw.js` and `/data/menu.json`; `immutable` for hashed `/assets/*`; a CSP (`default-src 'self'; connect-src 'self'; frame-ancestors 'none'`), `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`
 
-## Env vars (Functions scope only)
-`ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `GITHUB_REPO`, `FDC_API_KEY`, `STAFF_PASSWORD_HASH`, `SESSION_SECRET`, `AGENT_DAILY_BUDGET_USD`. Never use `VITE_`-prefixed secrets.
+## Env vars (read only by Functions)
+`ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `GITHUB_REPO`, `FDC_API_KEY`, `STAFF_PASSWORD_HASH`, `SESSION_SECRET`, `AGENT_DAILY_BUDGET_USD`.
+- **Free-plan caveat:** variable scopes (Builds / Functions / Runtime) are a Pro/Enterprise feature, so on Free every variable is also visible to the build. Compensate: never use `VITE_`-prefixed secrets, never read secrets in build scripts, mark them "Contains secret values" if the plan offers it, and grep `dist/` in CI for secret patterns (see decisions.md open questions).
+- Never put env vars in `netlify.toml`: Functions can't read them there, and they override UI values.
 
 ## Deploys
 - **Approve commits straight to `main`** (D3), so every approval is a production deploy. Keep build time short.

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · Miami Coffee Shop</title>
+<style>
+  :root { color-scheme: light dark; --bg: #FBF7F2; --fg: #2B1D14; --muted: #5C4A3D; --accent: #8A3B12; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1C1410; --fg: #F6EEE6; --muted: #D4C3B5; --accent: #F2A774; } }
+  body { font: 1rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 1rem; }
+  .muted { color: var(--muted); }
+  button, a.btn { min-width: 44px; min-height: 44px; padding: 0 12px; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--muted); border-radius: 12px; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: no-preference) { .card { transition: transform .2s; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Menu</h1>
+  <button id="lang" type="button" lang="es">Español</button>
+</header>
+<p id="offline" role="status" hidden>You're offline. Showing the menu saved on this device.</p>
+<main>
+  <article class="card" aria-labelledby="i1">
+    <h2 id="i1">Cafecito</h2>
+    <p class="muted" id="d1">Sweet Cuban espresso.</p>
+    <p><span id="p1">$2.50</span> · <span id="c1">60 cal</span></p>
+    <p id="a1">Contains: none of the 9 major allergens</p>
+  </article>
+  <article class="card" aria-labelledby="i2">
+    <h2 id="i2">Café con leche</h2>
+    <p class="muted" id="d2">Espresso with steamed whole milk.</p>
+    <p><span id="p2">$4.25</span> · <span id="c2">190 cal</span></p>
+    <p id="a2">Contains: milk</p>
+  </article>
+</main>
+<footer class="muted">
+  <p id="tax">Prices do not include 7% Florida and Miami-Dade sales tax.</p>
+  <p><a id="fda" href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies">Learn about food allergies (FDA)</a></p>
+</footer>
+<script>
+  const t = {
+    en: { title: "Menu", lang: "Español", langCode: "es", d1: "Sweet Cuban espresso.", d2: "Espresso with steamed whole milk.", a1: "Contains: none of the 9 major allergens", a2: "Contains: milk", tax: "Prices do not include 7% Florida and Miami-Dade sales tax.", offline: "You're offline. Showing the menu saved on this device.", fda: "Learn about food allergies (FDA)" },
+    es: { title: "Menú", lang: "English", langCode: "en", d1: "Espresso cubano dulce.", d2: "Espresso con leche entera al vapor.", a1: "Contiene: ninguno de los 9 alérgenos principales", a2: "Contiene: leche", tax: "Los precios no incluyen el 7% de impuesto sobre las ventas de Florida y Miami-Dade.", offline: "Sin conexión. Mostramos el menú guardado en este dispositivo.", fda: "Información sobre alergias alimentarias (FDA)" },
+  };
+  let cur = "en";
+  function apply() {
+    const s = t[cur];
+    document.documentElement.lang = cur;
+    document.title = (cur === "en" ? "Menu" : "Menú") + " · Miami Coffee Shop";
+    for (const id of ["title", "d1", "d2", "a1", "a2", "tax", "offline", "fda"]) document.getElementById(id).textContent = s[id];
+    const b = document.getElementById("lang"); b.textContent = s.lang; b.lang = s.langCode;
+  }
+  document.getElementById("lang").addEventListener("click", () => { cur = cur === "en" ? "es" : "en"; apply(); });
+  addEventListener("offline", () => (document.getElementById("offline").hidden = false));
+  addEventListener("online", () => (document.getElementById("offline").hidden = true));
+</script>
+</body>
+</html>

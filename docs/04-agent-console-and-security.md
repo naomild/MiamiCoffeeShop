@@ -155,7 +155,7 @@ Deny-listed files can't be changed through the Console at all.
 ### Fine-grained token limited to this one repository
 
 - Create a **fine-grained personal access token** with **Repository access = Only select repositories → `naomild/MiamiCoffeeShop`** and **Permissions → Contents: Read and write** (Metadata: read is added automatically). Grant **nothing else**: no Pull requests, Workflows, Actions, Administration or Secrets ([GitHub: Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)). This is [decision D5](decisions.md).
-- Set an **expiration** (for example, 90 days) and a calendar reminder to rotate it. Store it only in the Netlify env var `GITHUB_TOKEN` with **Functions** scope.
+- Set an **expiration** (for example, 90 days) and a calendar reminder to rotate it. Store it only in the Netlify env var `GITHUB_TOKEN`, read only by the Approve Function. (Scoping a variable to Functions needs Pro or Enterprise; on Free it is also visible to the build, so the build must never read it. See [decisions.md](decisions.md) open questions.)
 - **Branch protection on `main`** (no force pushes, no deletion) limits the damage even if the token leaks.
 - **No GitHub App for now** ([decisions D5](decisions.md)). If it's revisited later: a GitHub App installed only on this repo issues short-lived (1 h) installation tokens and shows commits as `app-name[bot]`.
 
@@ -197,7 +197,7 @@ Other limits:
 
 ### No secrets in the browser
 
-- All keys live in Functions-scoped env vars. The CSP's `connect-src 'self'` means the browser can only talk to our own `/api/*`, never `api.anthropic.com` or `api.github.com` directly.
+- All keys live in Netlify env vars that only Functions read (the Free plan can't scope them to Functions, so build scripts never read them either). The CSP's `connect-src 'self'` means the browser can only talk to our own `/api/*`, never `api.anthropic.com` or `api.github.com` directly.
 - `public/agents.json` holds no prompts. Error messages from Claude or GitHub are **sanitized** before they reach the client, so no headers or tokens leak.
 - Netlify's secret scanning catches accidental secrets in build output ([Netlify: Secrets controller](https://docs.netlify.com/build/environment-variables/secrets-controller/)).
 

@@ -9,7 +9,7 @@ user-invocable: false
 Sources: `docs/01-use-case-and-menu-data-model.md` §1.4, decision D2, https://fdc.nal.usda.gov/api-guide
 
 ## Rules (decision D2)
-- FDC is called **only from the staff-only `nutrition-estimate` Netlify Function**, using `FDC_API_KEY` (Functions-scoped env var). **Never for customers, never from the browser.**
+- FDC is called **only from the staff-only `nutrition-estimate` Netlify Function**, using the `FDC_API_KEY` env var, which only Functions read. **Never for customers, never from the browser.**
 - Results are written into `data/menu.json` with `"source": "estimated"` and the `fdcIds` used. Staff later switch it to `confirmed` or `supplier`.
 
 ## API

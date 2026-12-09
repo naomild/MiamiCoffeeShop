@@ -9,7 +9,7 @@ user-invocable: false
 Sources: `docs/04-agent-console-and-security.md` §4.4–4.5, decisions D3/D5.
 
 ## Token (D5)
-A fine-grained PAT limited to `naomild/MiamiCoffeeShop`, **Contents: Read and write** only, with an expiration date. Stored in the Functions-scoped env var `GITHUB_TOKEN`. No GitHub App for now.
+A fine-grained PAT limited to `naomild/MiamiCoffeeShop`, **Contents: Read and write** only, with an expiration date. Stored in the Netlify env var `GITHUB_TOKEN`, read only by the Approve Function. No GitHub App for now.
 
 ## Commit straight to `main` (D3): no PR step
 - **One file:** `PUT /repos/{owner}/{repo}/contents/{path}` with `{ message, content: base64, sha: <current blob sha>, branch: "main" }`. The `sha` is the optimistic lock.

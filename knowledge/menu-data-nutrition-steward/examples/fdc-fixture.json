@@ -1,0 +1,41 @@
+{
+  "_provenance": "Real USDA FoodData Central SR Legacy values (per 100 g), read from the FDC portal on 2026-12-09 (records published 2019-04-01). Reshaped into the public API's 'full' format (foodNutrients[].nutrient + amount) so the example code matches what GET /fdc/v1/food/{fdcId} returns. Public domain (CC0). Citation: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019. fdc.nal.usda.gov.",
+  "foods": [
+    {
+      "fdcId": 171265, "dataType": "SR Legacy", "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "foodNutrients": [
+        { "nutrient": { "id": 1008, "number": "208", "name": "Energy", "unitName": "kcal" }, "amount": 61 },
+        { "nutrient": { "id": 1003, "number": "203", "name": "Protein", "unitName": "g" }, "amount": 3.15 },
+        { "nutrient": { "id": 1004, "number": "204", "name": "Total lipid (fat)", "unitName": "g" }, "amount": 3.25 },
+        { "nutrient": { "id": 1005, "number": "205", "name": "Carbohydrate, by difference", "unitName": "g" }, "amount": 4.8 },
+        { "nutrient": { "id": 2000, "number": "269", "name": "Total Sugars", "unitName": "g" }, "amount": 5.05 },
+        { "nutrient": { "id": 1093, "number": "307", "name": "Sodium, Na", "unitName": "mg" }, "amount": 43 },
+        { "nutrient": { "id": 1057, "number": "262", "name": "Caffeine", "unitName": "mg" }, "amount": 0 }
+      ]
+    },
+    {
+      "fdcId": 171891, "dataType": "SR Legacy", "description": "Beverages, coffee, brewed, espresso, restaurant-prepared",
+      "foodNutrients": [
+        { "nutrient": { "id": 1008, "number": "208", "name": "Energy", "unitName": "kcal" }, "amount": 9 },
+        { "nutrient": { "id": 1003, "number": "203", "name": "Protein", "unitName": "g" }, "amount": 0.12 },
+        { "nutrient": { "id": 1004, "number": "204", "name": "Total lipid (fat)", "unitName": "g" }, "amount": 0.18 },
+        { "nutrient": { "id": 1005, "number": "205", "name": "Carbohydrate, by difference", "unitName": "g" }, "amount": 1.67 },
+        { "nutrient": { "id": 2000, "number": "269", "name": "Total Sugars", "unitName": "g" }, "amount": 0 },
+        { "nutrient": { "id": 1093, "number": "307", "name": "Sodium, Na", "unitName": "mg" }, "amount": 14 },
+        { "nutrient": { "id": 1057, "number": "262", "name": "Caffeine", "unitName": "mg" }, "amount": 212 }
+      ]
+    },
+    {
+      "fdcId": 169655, "dataType": "SR Legacy", "description": "Sugars, granulated",
+      "foodNutrients": [
+        { "nutrient": { "id": 1008, "number": "208", "name": "Energy", "unitName": "kcal" }, "amount": 387 },
+        { "nutrient": { "id": 1003, "number": "203", "name": "Protein", "unitName": "g" }, "amount": 0 },
+        { "nutrient": { "id": 1004, "number": "204", "name": "Total lipid (fat)", "unitName": "g" }, "amount": 0 },
+        { "nutrient": { "id": 1005, "number": "205", "name": "Carbohydrate, by difference", "unitName": "g" }, "amount": 100 },
+        { "nutrient": { "id": 2000, "number": "269", "name": "Total Sugars", "unitName": "g" }, "amount": 99.8 },
+        { "nutrient": { "id": 1093, "number": "307", "name": "Sodium, Na", "unitName": "mg" }, "amount": 1 },
+        { "nutrient": { "id": 1057, "number": "262", "name": "Caffeine", "unitName": "mg" }, "amount": 0 }
+      ]
+    }
+  ]
+}

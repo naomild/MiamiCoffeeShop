@@ -151,7 +151,7 @@ export const config: Config = {
 
 ## 3.6 Environment variables
 
-All variables are set in the Netlify UI with **Functions** scope only, and **never** prefixed `VITE_` or otherwise put into the bundle ([Netlify: Environment variables](https://docs.netlify.com/build/environment-variables/overview/)):
+All variables are set in the Netlify UI, read **only inside Functions**, and **never** prefixed `VITE_` or otherwise put into the bundle. **Free-plan caveat:** variable scopes (Builds / Functions / Runtime) are a Pro/Enterprise feature, so on our plan every variable is also visible to the build. Build scripts must never read secrets, and CI greps `dist/` for secret patterns (open question in [decisions.md](decisions.md)) ([Netlify: Environment variables](https://docs.netlify.com/build/environment-variables/overview/)):
 
 | Variable | Used by | Notes |
 |---|---|---|

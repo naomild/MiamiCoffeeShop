@@ -1,0 +1,17 @@
+{
+  "name": "miamicoffeeshop-knowledge-examples",
+  "private": true,
+  "type": "module",
+  "description": "Dependencies for running the worked examples in knowledge/*/examples. Not part of the app build.",
+  "scripts": {
+    "examples": "node run-examples.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "js-yaml": "4.3.3",
+    "smol-toml": "1.9.1"
+  }
+}
