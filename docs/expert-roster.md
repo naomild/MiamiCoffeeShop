@@ -2,6 +2,8 @@
 
 **Project decision (fixed):** MiamiCoffeeShop is a **PWA on Netlify**: a static front end, **Netlify Functions** for the Claude and GitHub calls, and **no other servers**. State that changes without a redeploy lives in Netlify Blobs. See [03-architecture.md](03-architecture.md).
 
+**Built:** the agents are in `.claude/agents/` and the skills in `.claude/skills/` (S1–S32 are named in each skill's footer). How they work together is in the root `CLAUDE.md`.
+
 This roster lists the expert agents needed to **design, build, test and deploy** the app and to **run its Agent Console**. Each agent becomes a file in `.claude/agents/<id>.md`, which the Agent Console lists ([04](04-agent-console-and-security.md) §4.1).
 
 - **10 roles are required** by the project lead.
@@ -79,11 +81,11 @@ Legend: **●** = owner (primary skill), **○** = shares the skill (uses it reg
 | S20 | **Netlify build, deploy and operations** | `netlify.toml`, build command gates (schema, tests), headers and caching, Image CDN, deploy previews, rollback, env var scopes | netlify-engineer | software-architect, security-engineer, qa-engineer, orchestrator |
 | S21 | **Claude API integration** | Messages API, model IDs, streaming, tool use (`strict` tools), prompt caching, effort, refusal handling and fallbacks, usage and cost tracking | agent-console-engineer | meta-agent-builder, software-architect, security-engineer |
 | S22 | **Long-running agent jobs** | Background-function tool loops, checkpoints in Blobs, polling UI, task budgets, timeouts and failure recording | agent-console-engineer | netlify-engineer, software-architect |
-| S23 | **GitHub REST API and Git** | Contents API (single file + `sha`), Git Data API (tree/commit/ref for atomic multi-file commits), PR option, conflict detection, commit trailers | agent-console-engineer | security-engineer, netlify-engineer |
+| S23 | **GitHub REST API and Git** | Contents API (single file + `sha`), Git Data API (tree/commit/ref for atomic multi-file commits) straight to `main` (no PR step, decision D3), conflict detection, commit trailers | agent-console-engineer | security-engineer, netlify-engineer |
 | S24 | **Diff and change-review UX** | Unified/side-by-side diffs, highlighting allergen and price changes, approve/reject flow, audit trail | agent-console-engineer | ux-designer-apple-hig, menu-data-nutrition-steward, security-engineer |
 | S25 | **Application security** | Password hashing, signed HttpOnly cookies, CSRF/Origin checks, CSP and headers, rate limiting and lockout, secrets handling | security-engineer | agent-console-engineer, netlify-engineer |
 | S26 | **LLM and agent security** | Prompt injection, excessive agency, path allow-lists and deny-lists, server-side validation, human-in-the-loop approval, least-privilege tokens | security-engineer | agent-console-engineer, meta-agent-builder, software-architect |
-| S27 | **Supply chain and token governance** | Fine-grained PAT (one repo, Contents R/W, expiry, rotation), branch protection, GitHub App upgrade path, dependency review | security-engineer | netlify-engineer, orchestrator |
+| S27 | **Supply chain and token governance** | Fine-grained PAT (one repo, Contents R/W, expiry, rotation; no GitHub App for now, decision D5), branch protection, dependency review | security-engineer | netlify-engineer, orchestrator |
 | S28 | **Automated testing** | Vitest (unit, business rules), MSW mocks for Claude/GitHub/FDC, Playwright end-to-end (WebKit + mobile emulation, offline), snapshots, CI | qa-engineer | mobile-pwa-engineer, agent-console-engineer, netlify-engineer |
 | S29 | **Accessibility testing** | axe-core in Playwright, manual VoiceOver/TalkBack scripts, zoom and large-text checks, contrast over photos | qa-engineer | ux-designer-apple-hig, ui-designer-apple-liquid-glass |
 | S30 | **Performance and images** | Core Web Vitals budgets, Lighthouse CI, responsive `srcset` via the Image CDN, lazy loading, bundle size | mobile-pwa-engineer | netlify-engineer, ui-designer-apple-liquid-glass, qa-engineer |
@@ -141,14 +143,14 @@ Columns: **Orc** orchestrator · **Meta** meta-agent-builder · **Arch** softwar
 | **Build: Agent Console** | agent-console-engineer | security-engineer, netlify-engineer, Wren (console UX) | software-architect, security-engineer |
 | **Build: agents themselves** | meta-agent-builder | orchestrator (role boundaries), security-engineer (tool scopes) | qa-engineer (evals) |
 | **Test** | qa-engineer | every builder writes tests for their own work; Wren + Sable join accessibility checks | orchestrator (go/no-go) |
-| **Deploy** | netlify-engineer | security-engineer (env vars, token, headers), qa-engineer (smoke test on the deploy preview) | orchestrator |
+| **Deploy** | netlify-engineer | security-engineer (env vars, token, headers), qa-engineer (smoke test on the live deploy) | orchestrator |
 | **Run the Agent Console** | orchestrator (routes requests to agents) | menu-data-nutrition-steward + bilingual-content-editor (menu edits), mobile-pwa-engineer / Sable / Wren (UI tweaks), agent-console-engineer (console fixes) | **human staff click Approve**; security-engineer reviews any proposal flagged as risky |
 
 ---
 
 ## 4. What each agent may propose through the Agent Console
 
-The Console enforces one global path allow-list ([04](04-agent-console-and-security.md) §4.5). The table below is the intended **per-agent narrowing**, set in each agent's prompt and tool configuration by `meta-agent-builder` and checked server-side. Anything outside the allow-list (`netlify/`, `netlify.toml`, `.github/`, `.claude/`, `scripts/`, `schemas/`, `package.json`) can be **discussed in chat** but only changed by a human through a normal PR.
+The Console enforces one global path allow-list ([04](04-agent-console-and-security.md) §4.5). The table below is the intended **per-agent narrowing**, set in each agent's prompt and tool configuration by `meta-agent-builder` and checked server-side. Anything outside the allow-list (`netlify/`, `netlify.toml`, `.github/`, `.claude/`, `scripts/`, `schemas/`, `package.json`) can be **discussed in chat** but only changed by a developer in a Claude Code session, outside the Console. There's no pull-request step in the Console: Approve commits straight to `main` ([decisions D3](decisions.md)).
 
 | Agent | May propose changes to |
 |---|---|
@@ -157,8 +159,8 @@ The Console enforces one global path allow-list ([04](04-agent-console-and-secur
 | ui-designer-apple-liquid-glass (Sable) | `src/styles/**`, `public/images/menu/**` |
 | ux-designer-apple-hig (Wren) | `src/components/**` (copy and layout only), `src/i18n/**` |
 | mobile-pwa-engineer | `src/components/**`, `src/styles/**`, `src/i18n/**` |
-| agent-console-engineer, netlify-engineer, security-engineer, software-architect, qa-engineer | Read and advise in the Console; their code changes go through PRs (their files are on the deny-list) |
-| orchestrator, meta-agent-builder | Read and advise only. Agent definitions in `.claude/agents/` change through PRs, never through the Console. |
+| agent-console-engineer, netlify-engineer, security-engineer, software-architect, qa-engineer | Read and advise in the Console. Their own files (`netlify/`, `scripts/`, `schemas/`, config) are on the deny-list, so they change them in Claude Code development sessions, not through the Console. |
+| orchestrator, meta-agent-builder | Read and advise only. Agent and skill definitions in `.claude/` change only in Claude Code development sessions, never through the Console. |
 
 ---
 

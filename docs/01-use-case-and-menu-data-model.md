@@ -163,9 +163,10 @@ Things to watch:
 3. Show a **footer disclaimer** in both languages, linked from every card:
    > EN: *Our drinks and food are prepared in a shared kitchen and bar where milk, egg, wheat, soy, tree nuts, peanuts, sesame, fish and shellfish may be present. We cannot guarantee any item is allergen-free. Please tell your barista about any allergy before ordering.*
    > ES: *Nuestras bebidas y alimentos se preparan en una cocina y barra compartidas donde puede haber leche, huevo, trigo, soya, nueces de árbol, maní, ajonjolí, pescado y mariscos. No podemos garantizar que ningún producto esté libre de alérgenos. Por favor, informe a su barista sobre cualquier alergia antes de ordenar.*
-4. **"Allergen-free" means "not an ingredient"**, not "safe for anaphylaxis". The *exclude allergen* filter must also exclude `mayContain` by default, with an opt-in toggle: *"Include items that may contain…"*.
-5. **Gluten-free** is a regulated term for packaged food (21 CFR 101.91, under 20 ppm gluten). For a café with shared equipment, consider labeling it **"made without gluten ingredients"** in the UI while keeping the tag ID `gluten-free` for filtering. Let the owner decide; the agents should flag it.
-6. **Only staff-approved changes can change allergen data.** Agents may propose changes, but the approval screen highlights allergen diffs in a separate warning box ([04](04-agent-console-and-security.md)).
+4. **Link out; don't advise** ([decisions D2](decisions.md)). The allergen footer and every "Contains" line link to the FDA's **Food Allergies** page (https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies), labeled "Learn about food allergies (FDA)" / "Información sobre alergias alimentarias (FDA)". The app never answers "is this safe for me?". Agents and UI copy send people to their barista and the FDA page.
+5. **"Allergen-free" means "not an ingredient"**, not "safe for anaphylaxis". The *exclude allergen* filter must also exclude `mayContain` by default, with an opt-in toggle: *"Include items that may contain…"*.
+6. **Gluten-free** is a regulated term for packaged food (21 CFR 101.91, under 20 ppm gluten). For a café with shared equipment, consider labeling it **"made without gluten ingredients"** in the UI while keeping the tag ID `gluten-free` for filtering. Let the owner decide; the agents should flag it.
+7. **Only staff-approved changes can change allergen data.** Agents may propose changes, but the approval screen highlights allergen diffs in a separate warning box ([04](04-agent-console-and-security.md)).
 
 ---
 

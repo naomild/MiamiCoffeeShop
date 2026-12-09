@@ -52,7 +52,7 @@
 | Background function execution | **15 min**; the caller gets an immediate `202` and the return value is discarded | [Netlify: Background functions](https://docs.netlify.com/build/functions/background-functions/), [Functions API](https://docs.netlify.com/build/functions/api/) |
 | Streaming responses | Supported (`ReadableStream` body). Recent docs give a 60 s execution limit and 20 MB response limit, older pages say 10 s, so **test on the live deploy** | [Functions API](https://docs.netlify.com/build/functions/api/), [Lambda compatibility](https://docs.netlify.com/build/functions/lambda-compatibility/) |
 | Background functions can't stream | They return nothing to the client | [Background functions](https://docs.netlify.com/build/functions/background-functions/) |
-| Rate limiting | `config.rateLimit` (`windowLimit`, `windowSize`, `aggregateBy: ["ip","domain"]`) | [Netlify: Rate limiting](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/) |
+| Rate limiting | `config.rateLimit` (`windowLimit`, `windowSize`, `aggregateBy: ["ip","domain"]`). **The Free plan allows 2 code-based rules per project** (Pro: 5). We're on Free ([decisions D4](decisions.md)), so the 2 rules go to login and agent chat, and everything else uses Blobs counters. | [Netlify: Rate limiting](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/) |
 | Blobs | Key/value store usable from Functions, Edge Functions and build plugins; `get(key, { consistency, type })`; default **eventual** consistency, with `consistency: "strong"` when you need read-after-write | [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/) |
 
 Consequences:
@@ -63,7 +63,7 @@ Consequences:
 ## 3.3 How a menu change reaches customers
 
 ```
-Staff edits (Agent Console proposal or direct PR)
+Staff edits (Agent Console proposal, or a developer's commit from a Claude Code session)
    → Approve → GitHub commit to main (data/menu.json, menuVersion bumped)
    → Netlify continuous deployment builds the commit
         1. npm ci
@@ -77,7 +77,7 @@ Staff edits (Agent Console proposal or direct PR)
 
 - A failed build **never goes live**: Netlify keeps serving the previous deploy. This makes schema validation in the build the last safety net, even if someone edits `menu.json` directly on GitHub.
 - **Rollback:** "Publish deploy" on an earlier deploy in the Netlify UI is instant. Also `git revert` the commit so the repo matches.
-- **Deploy previews:** if the team later prefers PRs over direct commits to main, every PR gets a preview URL, which is useful for reviewing photo and layout changes ([04](04-agent-console-and-security.md) §4.5).
+- **No pull-request step** ([decisions D3](decisions.md)): an approved Agent Console proposal is committed straight to `main`, for menu data and allowed `src/` code alike. The schema and test gates in the build command are therefore the safety net, along with Netlify's instant rollback.
 
 `netlify.toml` sketch:
 
@@ -89,7 +89,7 @@ Staff edits (Agent Console proposal or direct PR)
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  included_files = [".claude/agents/*.md", "schemas/menu.schema.json"]
+  included_files = [".claude/agents/*.md", ".claude/skills/**/SKILL.md", "schemas/menu.schema.json"]
 
 [[headers]]
   for = "/sw.js"
@@ -144,7 +144,8 @@ export default async () => {
 
 export const config: Config = {
   path: "/api/availability",
-  rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ["ip", "domain"] },
+  // No rateLimit here: the Free plan's 2 rules go to login and agent chat (decisions D4).
+  // The 30 s CDN cache absorbs customer traffic.
 };
 ```
 
@@ -157,7 +158,7 @@ All variables are set in the Netlify UI with **Functions** scope only, and **nev
 | `ANTHROPIC_API_KEY` | agents/chat, agent-job-background | The SDK's `new Anthropic()` reads it automatically. Set a monthly spend limit in the Claude Console. |
 | `GITHUB_TOKEN` | proposals/approve | Fine-grained PAT: this one repo, Contents read/write, with an expiry ([04](04-agent-console-and-security.md) §4.4) |
 | `GITHUB_REPO` | proposals/approve | `naomild/MiamiCoffeeShop` |
-| `FDC_API_KEY` | nutrition-estimate | USDA FoodData Central |
+| `FDC_API_KEY` | nutrition-estimate (staff only) | USDA FoodData Central. Never called for customers ([decisions D2](decisions.md)). |
 | `STAFF_PASSWORD_HASH` | auth/login | scrypt or argon2 hash, **not** the plain password |
 | `SESSION_SECRET` | all staff functions | 32+ random bytes, for HMAC-signing session cookies |
 | `AGENT_DAILY_BUDGET_USD` | agents/* | Soft cap enforced by counting usage in Blobs |

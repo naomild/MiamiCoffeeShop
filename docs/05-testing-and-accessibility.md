@@ -100,7 +100,7 @@ Use a GitHub Actions workflow on push and PR: `npm ci` → `validate:menu` → `
   - A `menu.json` with a price of `-1`, a missing `es` translation, or an unknown allergen → schema failure, and no commit.
   - Login brute force → 429 or lockout.
   - The browser bundle contains no `sk-ant-`, `github_pat_` or FDC key strings (grep `dist/` in CI).
-- **One manual smoke test per release:** on the deploy preview, chat with one agent, propose a harmless menu typo fix, approve it, see the commit and the redeploy, then revert.
+- **One manual smoke test per release:** on the live site (Approve commits straight to `main`, per [decisions D3](decisions.md)), chat with one agent, propose a harmless menu typo fix, approve it, see the commit and the redeploy, then revert it the same way.
 
 ---
 

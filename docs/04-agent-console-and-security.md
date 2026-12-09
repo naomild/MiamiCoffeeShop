@@ -10,20 +10,41 @@
 
 ## 4.1 Listing agents from `.claude/agents`
 
-Claude Code subagents are Markdown files with YAML frontmatter. Their fields are `name`, `description`, `tools` and `model` (`opus`, `sonnet`, `haiku` or `inherit`), and the body is the system prompt ([Claude Code: Subagents](https://code.claude.com/docs/en/sub-agents)). We add one optional field of our own, `personality`, a one-line persona shown in the console. If it's missing, the console falls back to `description`.
+Claude Code subagents are Markdown files with YAML frontmatter, and the body is the system prompt ([Claude Code: Subagents](https://code.claude.com/docs/en/sub-agents)). Only `name` and `description` are required. Claude Code **silently ignores fields it doesn't recognize**, so we can add our own `personality` field without breaking anything. Our agents use these fields:
 
 ```markdown
 ---
 name: ui-designer-apple-liquid-glass
-description: Apple-style visual designer for the menu UI. Use for layout, color, type, motion.
+description: Apple-style visual designer (persona Sable). Use for layout, color, type, motion, and Liquid Glass surfaces.
 model: sonnet
+tools: Read, Grep, Glob, Edit, Write
+skills:
+  - liquid-glass-design
+  - design-tokens
+  - wcag-accessibility
 personality: "Sable: calm, exacting, obsessed with depth, light and legibility."
-tools: Read, Grep, Glob
+color: purple
 ---
 You are Sable, ...
 ```
 
-**At build time,** `scripts/build-agents.ts` parses the frontmatter of `.claude/agents/*.md` (with `gray-matter`) and writes `public/agents.json` with `{ id, name, description, personality, model }`. That file is safe to publish because it holds **no prompts and no secrets**. The system prompts stay server-side: they're bundled with the functions through `included_files` and read only by `agents/chat`.
+- `skills` preloads the full content of each listed project skill (`.claude/skills/<skill>/SKILL.md`) into the agent at startup ([Claude Code: Skills](https://code.claude.com/docs/en/skills)).
+- `tools` is a least-privilege list. Expert agents **don't** get the `Agent` tool, so they can't start other agents. Only the orchestrator can, which enforces "hand work to each other through the orchestrator".
+
+**At build time,** `scripts/build-agents.ts` (in the repo; run with `node scripts/build-agents.ts`, dependency `js-yaml`) parses the frontmatter of `.claude/agents/*.md` and writes `public/agents.json`. That file is safe to publish because it holds **no prompts and no secrets**. Each entry looks like this:
+
+```json
+{ "id": "ui-designer-apple-liquid-glass", "name": "ui-designer-apple-liquid-glass", "description": "...",
+  "personality": "Sable: calm, exacting, ...", "model": "sonnet", "skills": ["liquid-glass-design", "design-tokens", "wcag-accessibility"] }
+```
+
+The build script must:
+- accept `tools` and `skills` as either a comma-separated string or a YAML list, splitting only on top-level commas: the orchestrator's `tools: Agent(a, b, …), Read` has commas inside the parentheses.
+- fall back to `description` when `personality` is missing.
+- skip `tools` in the public file. It isn't secret, but the Console doesn't need it.
+- fail the build if two files share a `name`, or a listed skill has no `.claude/skills/<skill>/SKILL.md`.
+
+The system prompts stay server-side: they're bundled with the functions through `included_files` and read only by `agents/chat`. The Console also preloads the agent's listed skills into the Claude API system prompt, so a Console chat with an agent behaves like the Claude Code subagent. To do that, the skill files are added to `included_files` too (`.claude/skills/**/SKILL.md`).
 
 **Model mapping** (alias to API model ID), kept in one server-side table:
 
@@ -110,7 +131,13 @@ Example: *"add an oat milk lavender latte at $5.75, 210 calories"* → `propose_
 6. Netlify's **continuous deployment** builds the commit. The build **validates the schema again and runs the tests**, so an invalid commit never goes live ([03](03-architecture.md) §3.3).
 7. The proposal becomes `committed` (with the commit SHA). The UI links to the commit and the Netlify deploy log.
 
-**Option: PRs instead of direct commits.** Approve could open a pull request (`POST /repos/{o}/{r}/pulls`). Netlify builds a **deploy preview**, and a second click merges it. That's safer for code changes, but slower for menu edits. Recommended split: **menu/data changes commit to main; code changes open a PR**.
+**Decision: no pull-request step** ([decisions D3](decisions.md)). Approve commits **straight to `main`** for every allowed change: menu data, menu images and the allow-listed `src/` code. The safety nets are:
+- the server-side path allow-list (§4.5)
+- schema validation at propose and at approve
+- the build gates (schema and tests) that keep a bad commit from going live
+- Netlify's instant rollback, plus `git revert`
+
+Deny-listed files can't be changed through the Console at all.
 
 ## 4.5 Security
 
@@ -120,16 +147,17 @@ Example: *"add an oat milk lavender latte at $5.75, 210 calories"* → `propose_
 - `POST /api/auth/login` takes `{ password }`, checks it against `STAFF_PASSWORD_HASH` (scrypt or argon2, compared in constant time), and sets a cookie:
   `Set-Cookie: mcs_staff=<payload>.<HMAC-SHA256(SESSION_SECRET)>; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`
   The payload is `{ sid, iat, exp, label }`. Keep the session ID in Blobs (`sessions`) so logout and "log out everyone" work by deleting entries.
-- **Brute force:** `rateLimit` on login (for example, 5 per 60 s per IP), plus a Blobs counter that locks out for 15 min after 10 failures.
+- **Brute force:** Netlify `rateLimit` on login (one of the Free plan's 2 rules, for example 5 per 60 s per IP), plus a Blobs counter that locks out for 15 min after 10 failures.
 - **CSRF:** `SameSite=Strict`, plus a check that the `Origin` header equals the site origin on every state-changing request.
-- **Better later:** per-person accounts (Netlify Identity is deprecated, so look at an external IdP or magic links) so the audit log shows *who* approved. A single shared password plus a free-text "your name" label is an acceptable start for a small shop. Netlify's site-wide **password protection** (on paid plans) can add an outer layer on `/staff/*`.
+- **Netlify Free plan** ([decisions D4](decisions.md)): we don't use Netlify's paid site-wide password protection. This password gate is the only gate, so every staff function must call `requireStaff()`.
+- **Later (open question):** per-person accounts (Netlify Identity is deprecated, so look at an external IdP or magic links) so the audit log shows *who* approved. A single shared password plus a free-text "your name" label is the starting point.
 
 ### Fine-grained token limited to this one repository
 
-- Create a **fine-grained personal access token** with **Repository access = Only select repositories → `naomild/MiamiCoffeeShop`** and **Permissions → Contents: Read and write** (Metadata: read is added automatically). Grant **nothing else**: no Workflows, Actions, Administration or Secrets. Add **Pull requests: write** only if you use the PR option ([GitHub: Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)).
+- Create a **fine-grained personal access token** with **Repository access = Only select repositories → `naomild/MiamiCoffeeShop`** and **Permissions → Contents: Read and write** (Metadata: read is added automatically). Grant **nothing else**: no Pull requests, Workflows, Actions, Administration or Secrets ([GitHub: Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)). This is [decision D5](decisions.md).
 - Set an **expiration** (for example, 90 days) and a calendar reminder to rotate it. Store it only in the Netlify env var `GITHUB_TOKEN` with **Functions** scope.
 - **Branch protection on `main`** (no force pushes, no deletion) limits the damage even if the token leaks.
-- **Upgrade path:** a **GitHub App** installed only on this repo issues short-lived (1 h) installation tokens and shows commits as `app-name[bot]`. That's better than a PAT once the setup is stable.
+- **No GitHub App for now** ([decisions D5](decisions.md)). If it's revisited later: a GitHub App installed only on this repo issues short-lived (1 h) installation tokens and shows commits as `app-name[bot]`.
 
 ### Allow-list of paths agents may change
 
@@ -158,7 +186,7 @@ Why these denies:
 - `schemas/` would let an agent loosen the validation.
 - `package.json` would let an agent add a dependency, a supply-chain risk.
 
-Agents can still *suggest* changes to these files in chat, and a human applies them through a normal PR.
+Agents can still *suggest* changes to these files in chat. A developer applies them in a Claude Code session (outside the Console), with the security-engineer reviewing.
 
 Other limits:
 
@@ -175,16 +203,19 @@ Other limits:
 
 ### Rate limits and spend control
 
-| Endpoint | Limit |
-|---|---|
-| `/api/auth/login` | 5 / min / IP, plus a lockout |
-| `/api/agents/chat` | 20 / min / IP, plus N per staff session per hour |
-| `/api/agents/jobs` | 5 / hour / session, max 2 running |
-| `/api/proposals/*/approve` | 10 / hour |
-| `/api/availability` (public) | 120 / min / IP, and CDN-cached for 30 s |
-| `/api/nutrition-estimate` | 30 / hour (protects the FDC 1,000/h key limit) |
+The Netlify Free plan allows only **2 code-based `rateLimit` rules per project** ([decisions D4](decisions.md)), so they go to the two most abuse-prone endpoints. Everything else is counted in the Blobs `ratelimit` store: a fixed-window counter keyed `<endpoint>:<session or IP>:<window start>`, read with strong consistency, returning `429` with `Retry-After` when over the limit.
 
-- Use Netlify `config.rateLimit` for per-IP limits and Blobs counters for per-session limits and the **daily dollar budget**. Sum the `usage` input and output tokens × model price, and refuse with a friendly message after `AGENT_DAILY_BUDGET_USD`.
+| Endpoint | Limit | Enforced by |
+|---|---|---|
+| `/api/auth/login` | 5 / min / IP, plus a lockout after 10 failures | **Netlify `rateLimit` rule 1**, plus a Blobs lockout counter |
+| `/api/agents/chat` | 20 / min / IP, plus N per staff session per hour | **Netlify `rateLimit` rule 2**, plus a Blobs per-session counter |
+| `/api/agents/jobs` | 5 / hour / session, max 2 running | Blobs counter |
+| `/api/proposals/*/approve` | 10 / hour | Blobs counter |
+| `/api/staff/availability` | 60 / hour / session | Blobs counter |
+| `/api/availability` (public) | none at the function | CDN cache (`max-age=30`) absorbs traffic |
+| `/api/nutrition-estimate` (staff only) | 30 / hour (protects the FDC 1,000/h key limit) | Blobs counter |
+
+- Blobs counters also enforce the **daily dollar budget**. Sum the `usage` input and output tokens × model price, and refuse with a friendly message after `AGENT_DAILY_BUDGET_USD`.
 - Also set a **monthly spend limit** in the Claude Console as a hard backstop.
 
 ### Prompt injection and untrusted content
