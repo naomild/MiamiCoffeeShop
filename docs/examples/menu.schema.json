@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://miami-coffee-shop.netlify.app/schemas/menu.schema.json",
+  "title": "Miami Coffee Shop menu",
+  "description": "Single source of truth for data/menu.json. Prices are integer cents (USD) to avoid floating-point rounding.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "menuVersion", "updatedAt", "currency", "taxDisplay", "categories", "modifierGroups", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "menuVersion": {
+      "description": "Bump on every change (e.g. 2026-12-09.1). The service worker uses it to refresh caches.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]+$"
+    },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "currency": { "const": "USD" },
+    "taxDisplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pricesIncludeTax", "ratePercent", "note"],
+      "properties": {
+        "pricesIncludeTax": { "type": "boolean" },
+        "ratePercent": { "type": "number", "minimum": 0, "maximum": 20 },
+        "note": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "sortOrder"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "$ref": "#/$defs/localizedText" },
+          "sortOrder": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "modifierGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "selection", "options"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "$ref": "#/$defs/localizedText" },
+          "selection": { "enum": ["single", "multiple"] },
+          "maxSelections": { "type": "integer", "minimum": 1 },
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/modifierOption" }
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+    "cents": { "type": "integer", "minimum": 0, "maximum": 100000 },
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "es"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "es": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "allergen": {
+      "description": "The 9 major food allergens defined by U.S. federal law (FALCPA + FASTER Act).",
+      "enum": ["milk", "egg", "fish", "crustacean-shellfish", "tree-nuts", "peanuts", "wheat", "soy", "sesame"]
+    },
+    "dietaryTag": { "enum": ["vegan", "vegetarian", "gluten-free", "dairy-free", "nut-free"] },
+    "nutritionSource": {
+      "description": "'estimated' = computed from USDA FoodData Central ingredient data, not yet confirmed by staff. 'confirmed' = reviewed by staff (recipe/lab/supplier data). 'supplier' = taken from a supplier label.",
+      "enum": ["estimated", "confirmed", "supplier"]
+    },
+    "nutrition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calories", "source"],
+      "properties": {
+        "calories": { "type": "integer", "minimum": 0, "maximum": 3000 },
+        "caffeineMg": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "sugarG": { "type": "number", "minimum": 0 },
+        "addedSugarG": { "type": "number", "minimum": 0 },
+        "totalFatG": { "type": "number", "minimum": 0 },
+        "saturatedFatG": { "type": "number", "minimum": 0 },
+        "carbsG": { "type": "number", "minimum": 0 },
+        "proteinG": { "type": "number", "minimum": 0 },
+        "sodiumMg": { "type": "number", "minimum": 0 },
+        "source": { "$ref": "#/$defs/nutritionSource" },
+        "fdcIds": {
+          "description": "USDA FoodData Central IDs used for the estimate (audit trail).",
+          "type": "array",
+          "items": { "type": "integer" }
+        }
+      }
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "priceCents", "nutrition"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "label": { "$ref": "#/$defs/localizedText" },
+        "volumeOz": { "type": "number", "minimum": 0 },
+        "priceCents": { "$ref": "#/$defs/cents" },
+        "nutrition": { "$ref": "#/$defs/nutrition" }
+      }
+    },
+    "modifierOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "priceDeltaCents", "calorieDelta"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "priceDeltaCents": { "type": "integer", "minimum": -10000, "maximum": 10000 },
+        "calorieDelta": { "type": "integer", "minimum": -2000, "maximum": 2000 },
+        "caffeineDeltaMg": { "type": "integer", "minimum": -1000, "maximum": 1000 },
+        "addsAllergens": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/allergen" } },
+        "removesAllergens": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/allergen" } },
+        "nutritionSource": { "$ref": "#/$defs/nutritionSource" },
+        "isDefault": { "type": "boolean" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "type": "string", "pattern": "^/images/menu/[a-z0-9-]+\\.(jpg|jpeg|png|webp|avif)$" },
+        "alt": { "$ref": "#/$defs/localizedText" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "description": "Default status baked into the build. A live 'sold out today' override comes from Netlify Blobs at runtime.",
+          "enum": ["available", "sold-out", "hidden"]
+        },
+        "seasonal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["startDate", "endDate"],
+          "properties": {
+            "startDate": { "type": "string", "format": "date" },
+            "endDate": { "type": "string", "format": "date" }
+          }
+        },
+        "daysOfWeek": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "categoryId", "name", "description", "sizes", "allergens", "dietaryTags", "availability"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "categoryId": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "image": { "$ref": "#/$defs/image" },
+        "temperature": { "enum": ["hot", "iced", "blended", "room"] },
+        "sizes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/size" } },
+        "allergens": {
+          "description": "Allergens contained in the item as served by default (before modifiers).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/allergen" }
+        },
+        "mayContain": {
+          "description": "Cross-contact risks (shared equipment, e.g. steam wand, blender, display case).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/allergen" }
+        },
+        "dietaryTags": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/dietaryTag" } },
+        "modifierGroupIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "availability": { "$ref": "#/$defs/availability" },
+        "featured": { "type": "boolean" }
+      }
+    }
+  }
+}

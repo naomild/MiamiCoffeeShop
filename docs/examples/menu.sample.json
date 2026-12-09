@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "menuVersion": "2026-12-09.1",
+  "updatedAt": "2026-12-09T09:00:00-05:00",
+  "currency": "USD",
+  "taxDisplay": {
+    "pricesIncludeTax": false,
+    "ratePercent": 7,
+    "note": {
+      "en": "Prices do not include 7% Florida and Miami-Dade sales tax.",
+      "es": "Los precios no incluyen el 7% de impuesto sobre las ventas de Florida y Miami-Dade."
+    }
+  },
+  "categories": [
+    { "id": "espresso", "name": { "en": "Espresso & Cuban Coffee", "es": "Espresso y Café Cubano" }, "sortOrder": 1 },
+    { "id": "cold", "name": { "en": "Cold Drinks", "es": "Bebidas Frías" }, "sortOrder": 2 },
+    { "id": "food", "name": { "en": "Food & Pastries", "es": "Comida y Pastelitos" }, "sortOrder": 3 },
+    { "id": "seasonal", "name": { "en": "Seasonal Specials", "es": "Especiales de Temporada" }, "sortOrder": 4 }
+  ],
+  "modifierGroups": [
+    {
+      "id": "milk",
+      "name": { "en": "Milk", "es": "Leche" },
+      "selection": "single",
+      "options": [
+        { "id": "whole-milk", "name": { "en": "Whole milk", "es": "Leche entera" }, "priceDeltaCents": 0, "calorieDelta": 0, "isDefault": true, "nutritionSource": "confirmed" },
+        { "id": "oat-milk", "name": { "en": "Oat milk", "es": "Leche de avena" }, "priceDeltaCents": 75, "calorieDelta": -10, "removesAllergens": ["milk"], "nutritionSource": "estimated" },
+        { "id": "almond-milk", "name": { "en": "Almond milk", "es": "Leche de almendra" }, "priceDeltaCents": 75, "calorieDelta": -70, "removesAllergens": ["milk"], "addsAllergens": ["tree-nuts"], "nutritionSource": "estimated" },
+        { "id": "skim-milk", "name": { "en": "Skim milk", "es": "Leche descremada" }, "priceDeltaCents": 0, "calorieDelta": -60, "nutritionSource": "estimated" }
+      ]
+    },
+    {
+      "id": "extras",
+      "name": { "en": "Extras", "es": "Extras" },
+      "selection": "multiple",
+      "maxSelections": 4,
+      "options": [
+        { "id": "extra-shot", "name": { "en": "Extra espresso shot", "es": "Shot extra de espresso" }, "priceDeltaCents": 100, "calorieDelta": 5, "caffeineDeltaMg": 64, "nutritionSource": "estimated" },
+        { "id": "vanilla-syrup", "name": { "en": "Vanilla syrup (1 pump)", "es": "Sirope de vainilla (1 bomba)" }, "priceDeltaCents": 60, "calorieDelta": 20, "nutritionSource": "supplier" },
+        { "id": "whipped-cream", "name": { "en": "Whipped cream", "es": "Crema batida" }, "priceDeltaCents": 50, "calorieDelta": 80, "addsAllergens": ["milk"], "nutritionSource": "estimated" }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "cafecito",
+      "categoryId": "espresso",
+      "name": { "en": "Cafecito", "es": "Cafecito" },
+      "description": {
+        "en": "Cuban-style espresso whipped with sugar into a sweet espuma.",
+        "es": "Espresso al estilo cubano batido con azúcar hasta formar espumita."
+      },
+      "image": {
+        "src": "/images/menu/cafecito.webp",
+        "alt": {
+          "en": "A small white demitasse cup of dark espresso topped with light-brown foam.",
+          "es": "Una tacita blanca de espresso oscuro con espumita color café claro."
+        },
+        "width": 1200,
+        "height": 900
+      },
+      "temperature": "hot",
+      "sizes": [
+        { "id": "single", "label": { "en": "Single", "es": "Sencillo" }, "volumeOz": 2, "priceCents": 175,
+          "nutrition": { "calories": 50, "caffeineMg": 64, "sugarG": 12, "addedSugarG": 12, "source": "estimated" } },
+        { "id": "colada", "label": { "en": "Colada (to share)", "es": "Colada (para compartir)" }, "volumeOz": 4, "priceCents": 300,
+          "nutrition": { "calories": 100, "caffeineMg": 128, "sugarG": 24, "addedSugarG": 24, "source": "estimated" } }
+      ],
+      "allergens": [],
+      "mayContain": ["milk"],
+      "dietaryTags": ["vegan", "vegetarian", "gluten-free", "dairy-free", "nut-free"],
+      "availability": { "status": "available" },
+      "featured": true
+    },
+    {
+      "id": "cafe-con-leche",
+      "categoryId": "espresso",
+      "name": { "en": "Café con Leche", "es": "Café con Leche" },
+      "description": {
+        "en": "Espresso with steamed milk, lightly sweetened.",
+        "es": "Espresso con leche caliente, ligeramente endulzado."
+      },
+      "temperature": "hot",
+      "sizes": [
+        { "id": "small", "label": { "en": "Small (12 oz)", "es": "Pequeño (12 oz)" }, "volumeOz": 12, "priceCents": 425,
+          "nutrition": { "calories": 190, "caffeineMg": 64, "sugarG": 20, "addedSugarG": 8, "proteinG": 9, "source": "confirmed" } },
+        { "id": "large", "label": { "en": "Large (16 oz)", "es": "Grande (16 oz)" }, "volumeOz": 16, "priceCents": 495,
+          "nutrition": { "calories": 250, "caffeineMg": 128, "sugarG": 26, "addedSugarG": 10, "proteinG": 12, "source": "confirmed" } }
+      ],
+      "allergens": ["milk"],
+      "mayContain": ["tree-nuts"],
+      "dietaryTags": ["vegetarian", "gluten-free"],
+      "modifierGroupIds": ["milk", "extras"],
+      "availability": { "status": "available" }
+    },
+    {
+      "id": "iced-oat-lavender-latte",
+      "categoryId": "seasonal",
+      "name": { "en": "Iced Oat Milk Lavender Latte", "es": "Latte Helado de Lavanda con Leche de Avena" },
+      "description": {
+        "en": "Espresso, house lavender syrup and oat milk over ice.",
+        "es": "Espresso, sirope de lavanda de la casa y leche de avena con hielo."
+      },
+      "temperature": "iced",
+      "sizes": [
+        { "id": "medium", "label": { "en": "Medium (16 oz)", "es": "Mediano (16 oz)" }, "volumeOz": 16, "priceCents": 575,
+          "nutrition": { "calories": 210, "caffeineMg": 128, "sugarG": 24, "addedSugarG": 18, "source": "estimated" } }
+      ],
+      "allergens": [],
+      "mayContain": ["milk", "tree-nuts"],
+      "dietaryTags": ["vegan", "vegetarian", "dairy-free", "nut-free"],
+      "modifierGroupIds": ["extras"],
+      "availability": { "status": "available", "seasonal": { "startDate": "2026-12-01", "endDate": "2027-02-28" } }
+    },
+    {
+      "id": "pastelito-guayaba",
+      "categoryId": "food",
+      "name": { "en": "Guava Pastelito", "es": "Pastelito de Guayaba" },
+      "description": {
+        "en": "Flaky puff pastry filled with guava paste.",
+        "es": "Hojaldre crujiente relleno de pasta de guayaba."
+      },
+      "temperature": "room",
+      "sizes": [
+        { "id": "each", "label": { "en": "Each", "es": "Unidad" }, "priceCents": 225,
+          "nutrition": { "calories": 290, "sugarG": 15, "totalFatG": 16, "source": "supplier" } }
+      ],
+      "allergens": ["wheat", "milk", "egg"],
+      "mayContain": ["tree-nuts", "sesame"],
+      "dietaryTags": ["vegetarian"],
+      "availability": { "status": "available", "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }
+    }
+  ]
+}
