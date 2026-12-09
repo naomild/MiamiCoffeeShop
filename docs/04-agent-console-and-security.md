@@ -44,7 +44,9 @@ The build script must:
 - skip `tools` in the public file. It isn't secret, but the Console doesn't need it.
 - fail the build if two files share a `name`, or a listed skill has no `.claude/skills/<skill>/SKILL.md`.
 
-The system prompts stay server-side: they're bundled with the functions through `included_files` and read only by `agents/chat`. The Console also preloads the agent's listed skills into the Claude API system prompt, so a Console chat with an agent behaves like the Claude Code subagent. To do that, the skill files are added to `included_files` too (`.claude/skills/**/SKILL.md`).
+The system prompts stay server-side and are read only by `agents/chat`. The Console also preloads the agent's listed skills into the Claude API system prompt, so a Console chat with an agent behaves like the Claude Code subagent, and adds the agent's `knowledge/<agent>/` docs and examples plus `CLAUDE.md` and `docs/decisions.md`.
+
+**As built (v1, [decisions D9](decisions.md)):** `scripts/build-prompts.ts` assembles all of that at build time into `netlify/lib/prompts.generated.json` (git-ignored). esbuild bundles it into the `agents-chat` Function, so no `included_files` are needed and nothing reaches `public/`. The system prompt is sent as two blocks (shared, then per-agent), both with `cache_control`, so repeat turns read them from the prompt cache. "Ask the whole team" runs as short browser-driven steps (`mode: plan | expert | review | synthesize` on the same endpoint), each well inside the 60 s limit; see `netlify/lib/requests.ts`.
 
 **Model mapping** (alias to API model ID), kept in one server-side table:
 
@@ -150,6 +152,7 @@ Deny-listed files can't be changed through the Console at all.
 - **Brute force:** Netlify `rateLimit` on login (one of the Free plan's 2 rules, for example 5 per 60 s per IP), plus a Blobs counter that locks out for 15 min after 10 failures.
 - **CSRF:** `SameSite=Strict`, plus a check that the `Origin` header equals the site origin on every state-changing request.
 - **Netlify Free plan** ([decisions D4](decisions.md)): we don't use Netlify's paid site-wide password protection. This password gate is the only gate, so every staff function must call `requireStaff()`.
+- **As built (v1, [decisions D9](decisions.md)):** the cookie is `__Host-mcs_session=<issuedAt>.<HMAC>` (Secure, HttpOnly, SameSite=Strict, Path=/, 8 h), checked statelessly by `netlify/lib/session.ts`; same-origin is checked with `Sec-Fetch-Site`, falling back to `Origin`. Login is `POST /api/auth/login` (rateLimit 10 per 60 s per IP); `GET /api/auth/status` reports whether the gate is on; `POST /api/auth/status` signs out. The Blobs session store and lockout counter are still to come (open question in decisions.md). Make the hash with `npm run hash-password -- '<passphrase>'`.
 - **Later (open question):** per-person accounts (Netlify Identity is deprecated, so look at an external IdP or magic links) so the audit log shows *who* approved. A single shared password plus a free-text "your name" label is the starting point.
 
 ### Fine-grained token limited to this one repository

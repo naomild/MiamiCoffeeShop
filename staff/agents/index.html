@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Agent Console · Miami Coffee Shop</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/console.ts"></script>
+</head>
+<body class="console-page">
+  <a class="skip-link" href="#prompt">Skip to the message box</a>
+  <header class="topbar glass">
+    <button id="menu-toggle" class="icon-btn topbar__menu" type="button" aria-controls="sidebar" aria-label="Show the team list">☰</button>
+    <a class="brand" href="/"><span class="brand__cup" aria-hidden="true">☕</span> Miami Coffee Shop <span class="brand__sub">Agent Console</span></a>
+    <nav class="topbar__nav" aria-label="Site">
+      <a href="/resources/">Resources</a>
+      <a href="/guide/">How it was built</a>
+      <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <button id="signout" class="link-btn" type="button" hidden>Sign out</button>
+    </nav>
+  </header>
+  <p id="banner" class="banner" role="status" hidden>The Claude API key isn't set yet. Add <code>ANTHROPIC_API_KEY</code> in Netlify (see the README), then redeploy.</p>
+
+  <div class="console">
+    <aside id="sidebar" class="sidebar glass" aria-label="The team">
+      <nav id="agent-list" class="agent-list" aria-label="Agents"></nav>
+    </aside>
+
+    <main class="chat" id="main">
+      <header id="chat-head" class="chat-head"></header>
+      <div id="messages" class="messages" aria-label="Conversation"></div>
+      <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+      <form id="composer" class="composer glass" autocomplete="off">
+        <label for="prompt" class="visually-hidden">Your message</label>
+        <textarea id="prompt" rows="2" maxlength="4000" placeholder="Ask the whole team…" required></textarea>
+        <div class="composer__actions">
+          <button id="mic" class="icon-btn" type="button" aria-pressed="false" aria-label="Dictate with the microphone" hidden>🎤</button>
+          <button id="stop" class="btn btn--ghost" type="button" hidden>Stop</button>
+          <button id="send" class="btn" type="submit">Send</button>
+        </div>
+      </form>
+      <footer class="disclaimer">
+        AI agents can be wrong. General information only: not allergy, medical, legal or tax advice.
+        Allergy questions: <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies" target="_blank" rel="noopener noreferrer">FDA Food Allergies</a>.
+        Agents here can only advise; nothing is changed without a person.
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="login" class="login glass" aria-labelledby="login-title">
+    <form id="login-form" method="dialog">
+      <h2 id="login-title">Staff sign-in</h2>
+      <p>The Agent Console is for Miami Coffee Shop staff.</p>
+      <label for="password">Staff password</label>
+      <input id="password" type="password" autocomplete="current-password" required maxlength="200">
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+  </dialog>
+</body>
+</html>

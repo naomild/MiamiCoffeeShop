@@ -1,0 +1,33 @@
+/** Build-time contract: every agent gets a prompt with its skills and knowledge; nothing secret goes public. */
+import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { buildPrompts } from "../scripts/build-prompts.ts";
+
+execFileSync(process.execPath, ["scripts/build-agents.ts"], { stdio: "pipe" });
+const publicAgents = JSON.parse(readFileSync("public/agents.json", "utf8")).agents as { id: string; skills: string[]; knowledge: string[]; model: string }[];
+const bundle = buildPrompts();
+
+describe("build", () => {
+  it("lists all 12 agents publicly, without system prompts", () => {
+    expect(publicAgents).toHaveLength(12);
+    const raw = readFileSync("public/agents.json", "utf8");
+    expect(raw).not.toContain("Before you answer");
+    expect(raw).not.toMatch(/"system"|"tools"/);
+  });
+  it("builds a server-side prompt per agent with its skills and knowledge files", () => {
+    for (const a of publicAgents) {
+      const p = bundle.agents[a.id];
+      expect(p, a.id).toBeDefined();
+      for (const s of a.skills) expect(p.system, `${a.id} skill ${s}`).toContain(`.claude/skills/${s}/SKILL.md`);
+      for (const k of a.knowledge) expect(p.system, `${a.id} ${k}`).toContain(k);
+      expect(p.model).toBe(a.model);
+    }
+    expect(bundle.shared).toContain("docs/decisions.md");
+  });
+  it("keeps the Free plan's 2 rateLimit rules", () => {
+    const dir = "netlify/functions";
+    const count = readdirSync(dir).filter((f) => /\.m?ts$/.test(f)).reduce((n, f) => n + (readFileSync(`${dir}/${f}`, "utf8").match(/rateLimit:/g)?.length ?? 0), 0);
+    expect(count).toBe(2);
+  });
+});

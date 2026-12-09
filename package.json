@@ -1,0 +1,38 @@
+{
+  "name": "miami-coffee-shop-menu",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Miami Coffee Shop Menu: PWA plus the staff Agent Console where the team's 12 expert agents answer questions.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build:agents": "node scripts/build-agents.ts",
+    "build:prompts": "node scripts/build-prompts.ts",
+    "build": "npm run build:agents && npm run build:prompts && vite build",
+    "dev": "npm run build:agents && npm run build:prompts && vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "hash-password": "node scripts/hash-password.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@netlify/functions": "^6.2.0",
+    "@playwright/test": "^1.63.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.15.0",
+    "js-yaml": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@axe-core/playwright": {
+      "playwright-core": "1.63.0"
+    }
+  }
+}

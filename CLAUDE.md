@@ -84,11 +84,16 @@ Each agent file starts with **"Before you answer"**: read every file in your kno
 - **Deny-listed paths** (`netlify/`, `netlify.toml`, `.github/`, `.claude/`, `scripts/`, `schemas/`, `package.json`, `.env*`, `src/sw.ts`) change only in Claude Code development sessions like this one.
 - `scripts/build-agents.ts` turns `.claude/agents/*.md` frontmatter (`name`, `description`, `model`, `tools`, `skills`, `personality`) into `public/agents.json` for the Console. It fails the build on duplicate names or missing skills. If you add an agent or skill, keep the roster, the `skills:` lists and `.claude/skills/` in sync (the meta-agent-builder's job).
 
-## Useful commands (once the app is scaffolded)
+## Useful commands
 ```bash
-npm run validate:menu   # Ajv strict: data/menu.json against schemas/menu.schema.json
-npm test                # Vitest unit, business-rule and Function tests
-npx playwright test --trace off
-node scripts/build-agents.ts
-netlify dev             # local site + Functions
+npm install
+npm run build           # build-agents + build-prompts (agents, skills, knowledge) + vite build → dist/
+npm test                # Vitest: request validation, session, markdown, build contract, agents-chat Function (mocked Claude)
+npx playwright test --trace off   # UI + axe tests against the built site, /api mocked
+npm run typecheck
+npx netlify dev         # local site + Functions (needs ANTHROPIC_API_KEY in your shell)
+npm run hash-password -- '<passphrase>'   # value for STAFF_PASSWORD_HASH
+# once the customer menu lands: npm run validate:menu (Ajv strict: data/menu.json against schemas/menu.schema.json)
 ```
+
+The Agent Console v1 (decision D9) is built: `/staff/agents/`, served by `netlify/functions/agents-chat.mts`. In it, agents chat and advise only; the propose → Approve → commit flow is the next step.

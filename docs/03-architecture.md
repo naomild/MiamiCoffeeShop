@@ -182,6 +182,8 @@ Functions read them with `Netlify.env.get("NAME")` (Functions v2) or `process.en
 netlify.toml
 ```
 
+**Built so far (Agent Console v1, [decisions D9](decisions.md)):** `index.html` (landing), `staff/agents/index.html` + `src/console.ts` (Console), `resources/` and `guide/` pages, `src/lib/`, `src/styles/app.css`, `netlify/functions/agents-chat.mts`, `auth-login.mts`, `auth-status.mts`, shared server code in `netlify/lib/`, build scripts in `scripts/`, tests in `tests/` (Vitest) and `tests/e2e/` (Playwright + axe). Vite builds the pages into `dist/`.
+
 ## 3.8 Sources
 
 - Netlify, Functions overview: https://docs.netlify.com/build/functions/overview/

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Resources · Miami Coffee Shop</title>
+  <meta name="description" content="Project docs, agent files and the official documentation behind the Miami Coffee Shop agent team.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/site.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar glass">
+    <a class="brand" href="/"><span class="brand__cup" aria-hidden="true">☕</span> Miami Coffee Shop</a>
+    <nav class="topbar__nav" aria-label="Site">
+      <a href="/staff/agents/">Agent Console</a>
+      <a href="/resources/">Resources</a>
+      <a href="/guide/">How it was built</a>
+      <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main id="content" class="page">
+    <h1>Resources</h1>
+    <p>Everything the team works from. In the repo, <code>docs/decisions.md</code> wins over every other doc.</p>
+
+    <h2>Project docs (source of truth)</h2>
+    <ul class="link-list">
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/decisions.md">Decisions log</a>: the lead decisions in force (Netlify Free plan, commits to main, fine-grained token, USDA staff-only, pre-tax prices)</li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/01-use-case-and-menu-data-model.md">01 · Use case and menu data model</a></li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/02-pwa-installability-and-offline.md">02 · PWA installability and offline</a></li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/03-architecture.md">03 · Architecture</a></li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/04-agent-console-and-security.md">04 · Agent Console and security</a></li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/05-testing-and-accessibility.md">05 · Testing and accessibility</a></li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/expert-roster.md">Expert roster and skill matrix</a></li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/CLAUDE.md">CLAUDE.md</a>: how the team works</li>
+    </ul>
+
+    <h2>The team's files</h2>
+    <ul class="link-list">
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/tree/main/.claude/agents">.claude/agents</a>: the 12 agent definitions (name, model, tools, skills, personality, system prompt)</li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/tree/main/.claude/skills">.claude/skills</a>: the 32 skills, preloaded into the agents that list them</li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/tree/main/knowledge">knowledge/</a>: each agent's reference notes (with source links) and worked examples</li>
+      <li><a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/netlify/functions/agents-chat.mts">netlify/functions/agents-chat.mts</a>: the one Function that calls Claude</li>
+    </ul>
+
+    <h2>Claude</h2>
+    <ul class="link-list">
+      <li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code: subagents</a></li>
+      <li><a href="https://code.claude.com/docs/en/skills">Claude Code: skills</a></li>
+      <li><a href="https://platform.claude.com/docs/en/api/messages">Claude API: Messages</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming">Claude API: streaming</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API: prompt caching</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">Claude API: structured outputs</a></li>
+      <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview">Claude models overview</a></li>
+    </ul>
+
+    <h2>Netlify and the web platform</h2>
+    <ul class="link-list">
+      <li><a href="https://docs.netlify.com/build/functions/overview/">Netlify Functions</a> and the <a href="https://docs.netlify.com/build/functions/api/">Functions API</a></li>
+      <li><a href="https://docs.netlify.com/build/environment-variables/overview/">Netlify environment variables</a></li>
+      <li><a href="https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/">Netlify rate limiting</a></li>
+      <li><a href="https://docs.netlify.com/build/data-and-storage/netlify-blobs/">Netlify Blobs</a></li>
+      <li><a href="https://vite.dev/guide/">Vite</a></li>
+      <li><a href="https://web.dev/learn/pwa/installation">web.dev: PWA installation</a> and <a href="https://web.dev/learn/pwa/caching">caching</a></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API">MDN: Web Speech API</a> (read-aloud and dictation)</li>
+    </ul>
+
+    <h2>Design, accessibility and security</h2>
+    <ul class="link-list">
+      <li><a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG: materials (Liquid Glass)</a> and <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">accessibility</a></li>
+      <li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">W3C: WCAG 2.2</a></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP: session management</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">LLM prompt injection</a></li>
+    </ul>
+
+    <h2>Food labeling</h2>
+    <ul class="link-list">
+      <li><a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/menu-labeling-requirements">FDA: menu labeling requirements</a></li>
+      <li><a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies">FDA: food allergies</a></li>
+      <li><a href="https://fdc.nal.usda.gov/api-guide">USDA FoodData Central API guide</a></li>
+    </ul>
+    <footer class="site-footer">
+      <p>Miami Coffee Shop Menu · a Netlify PWA with a 12-agent Claude team. AI agents can be wrong: general information only, not allergy, medical, legal or tax advice. Allergy questions: <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies" target="_blank" rel="noopener noreferrer">FDA Food Allergies</a>.</p>
+      <p><a href="/resources/">Resources</a> · <a href="/guide/">How it was built</a> · <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">Source code</a></p>
+    </footer>
+  </main>
+</body>
+</html>

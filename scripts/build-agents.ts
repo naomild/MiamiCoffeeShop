@@ -2,7 +2,8 @@
  * Build step for the Agent Console (docs/04-agent-console-and-security.md §4.1).
  *
  * Reads the YAML frontmatter of every .claude/agents/*.md file and writes
- * public/agents.json: the public list the Console shows (name, model, personality, skills).
+ * public/agents.json: the public list the Console shows (name, role, model, personality, skills,
+ * and the file names in knowledge/<name>/).
  * System prompts and tool lists are NOT written: prompts stay server-side.
  *
  * Fails the build (exit 1) when:
@@ -17,14 +18,22 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { load as parseYaml } from "js-yaml";
+import { splitList, roleFrom, displayNameFrom, GROUPS } from "./build-agents-lib.ts";
+
+export { splitList };
 
 type PublicAgent = {
   id: string;
   name: string;
+  displayName: string;
+  role: string;
+  group: string;
+  color: string;
   description: string;
   personality: string;
   model: string;
   skills: string[];
+  knowledge: string[];
 };
 
 const ROOT = resolve(process.argv[2] ?? ".");
@@ -32,25 +41,6 @@ const AGENTS_DIR = join(ROOT, ".claude/agents");
 const SKILLS_DIR = join(ROOT, ".claude/skills");
 const OUT = join(ROOT, "public/agents.json");
 const MODELS = new Set(["opus", "sonnet", "haiku", "inherit"]);
-
-/** Split "Agent(a, b), Read, Grep" on top-level commas only (not inside parentheses). */
-export function splitList(value: unknown): string[] {
-  if (value == null) return [];
-  if (Array.isArray(value)) return value.map(String).map((s) => s.trim()).filter(Boolean);
-  const out: string[] = [];
-  let depth = 0;
-  let cur = "";
-  for (const ch of String(value)) {
-    if (ch === "(") depth++;
-    if (ch === ")") depth = Math.max(0, depth - 1);
-    if (ch === "," && depth === 0) {
-      out.push(cur.trim());
-      cur = "";
-    } else cur += ch;
-  }
-  out.push(cur.trim());
-  return out.filter(Boolean);
-}
 
 function readFrontmatter(file: string): Record<string, unknown> {
   const text = readFileSync(file, "utf8");
@@ -68,6 +58,15 @@ function listAgentFiles(dir: string): string[] {
     const p = join(dir, entry);
     if (statSync(p).isDirectory()) return listAgentFiles(p);
     return entry.endsWith(".md") ? [p] : [];
+  });
+}
+
+/** File names (not contents) of knowledge/<agent>/docs and examples, for the Console's "knows" list. */
+function listKnowledge(dir: string, prefix: string): string[] {
+  return ["docs", "examples"].flatMap((sub) => {
+    const d = join(dir, sub);
+    if (!existsSync(d)) return [];
+    return readdirSync(d).filter((f) => !f.startsWith(".") && statSync(join(d, f)).isFile()).sort().map((f) => `${prefix}/${sub}/${f}`);
   });
 }
 
@@ -98,13 +97,21 @@ for (const file of listAgentFiles(AGENTS_DIR).sort()) {
     if (!existsSync(join(SKILLS_DIR, s, "SKILL.md"))) errors.push(`${file}: skill '${s}' has no .claude/skills/${s}/SKILL.md`);
   }
 
+  const personality = String(fm.personality ?? "").trim() || description;
+  const knowledgeDir = join(ROOT, "knowledge", name);
+  const knowledge = existsSync(knowledgeDir) ? listKnowledge(knowledgeDir, `knowledge/${name}`) : [];
   agents.push({
     id: name,
     name,
+    displayName: displayNameFrom(name, personality),
+    role: roleFrom(description),
+    group: GROUPS[name] ?? "Team",
+    color: String(fm.color ?? "orange").trim(),
     description,
-    personality: String(fm.personality ?? "").trim() || description,
+    personality,
     model,
     skills,
+    knowledge,
   });
 }
 

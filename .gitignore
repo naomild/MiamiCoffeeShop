@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.netlify/
+# Generated at build time from .claude/agents, .claude/skills and knowledge/
+public/agents.json
+netlify/lib/prompts.generated.json
+.env
+.env.*
+test-results/
+playwright-report/

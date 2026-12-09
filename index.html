@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Miami Coffee Shop · the team behind the menu</title>
+  <meta name="description" content="Talk to the 12 Claude agents designing and building the Miami Coffee Shop bilingual menu app.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/site.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar glass">
+    <a class="brand" href="/"><span class="brand__cup" aria-hidden="true">☕</span> Miami Coffee Shop</a>
+    <nav class="topbar__nav" aria-label="Site">
+      <a href="/staff/agents/">Agent Console</a>
+      <a href="/resources/">Resources</a>
+      <a href="/guide/">How it was built</a>
+      <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main id="content" class="page">
+    <section class="hero">
+      <h1>The team behind our Miami coffee menu</h1>
+      <p>Twelve Claude agents are designing and building <strong>Miami Coffee Shop Menu</strong>: an installable, offline-ready, English/Spanish menu with prices, calories, caffeine and allergens. Ask one expert, or ask the whole team and watch the orchestrator route your question.</p>
+      <div class="cta">
+        <a class="btn" href="/staff/agents/">Talk to the team</a>
+        <a class="btn btn--ghost" href="/guide/">How it was built</a>
+      </div>
+    </section>
+
+    <div class="cards">
+      <article class="card"><h2>Ask the whole team</h2><p>The orchestrator picks 2–4 experts, they answer in parallel, a review gate (architect, security or QA) stress-tests them, and you get one answer with risks, next steps and owners.</p></article>
+      <article class="card"><h2>One-on-one chat</h2><p>Each agent has its own personality, model, preloaded skills and a knowledge folder of notes from official docs, all loaded at build time.</p></article>
+      <article class="card"><h2>Key stays secret</h2><p>Every Claude call runs in a Netlify Function. The API key lives only in Netlify's environment variables, never in the browser.</p></article>
+      <article class="card"><h2>Voice</h2><p>Have answers read aloud, and dictate questions where your browser supports speech recognition.</p></article>
+    </div>
+
+    <h2>Meet the team</h2>
+    <ul id="team-grid" class="team-grid" aria-label="The 12 agents"></ul>
+
+    <h2>What's next</h2>
+    <p>This Agent Console is v1 of the staff side. The customer menu (search, filters, allergens, offline, install) is next on the plan in <a href="https://github.com/naomild/MiamiCoffeeShop/tree/main/docs" target="_blank" rel="noopener noreferrer">docs/</a>, and it will live at this address.</p>
+    <footer class="site-footer">
+      <p>Miami Coffee Shop Menu · a Netlify PWA with a 12-agent Claude team. AI agents can be wrong: general information only, not allergy, medical, legal or tax advice. Allergy questions: <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies" target="_blank" rel="noopener noreferrer">FDA Food Allergies</a>.</p>
+      <p><a href="/resources/">Resources</a> · <a href="/guide/">How it was built</a> · <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">Source code</a></p>
+    </footer>
+  </main>
+</body>
+</html>

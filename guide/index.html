@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>How it was built · Miami Coffee Shop</title>
+  <meta name="description" content="Step by step: how the Miami Coffee Shop agent team and its web Agent Console were built with Claude Code and deployed on Netlify.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/site.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar glass">
+    <a class="brand" href="/"><span class="brand__cup" aria-hidden="true">☕</span> Miami Coffee Shop</a>
+    <nav class="topbar__nav" aria-label="Site">
+      <a href="/staff/agents/">Agent Console</a>
+      <a href="/resources/">Resources</a>
+      <a href="/guide/" aria-current="page">How it was built</a>
+      <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main id="content" class="page">
+    <h1>How it was built</h1>
+    <p>The whole project was built in <a href="https://code.claude.com/docs/en/sub-agents">Claude Code</a>, one prompt per step, with every result committed to <a href="https://github.com/naomild/MiamiCoffeeShop">GitHub</a>. Each step builds on the files the step before it wrote.</p>
+
+    <ol class="steps">
+      <li>
+        <h2>Research the problem</h2>
+        <p>Claude researched the official sources and wrote five docs: the menu data model (prices per size, calories, caffeine, allergens with "Contains" and "May contain", dietary tags, FDA and USDA rules, 7% tax shown but never calculated), PWA install and offline on iPhone and Android, the Netlify architecture, the Agent Console and its security model, and testing and accessibility (WCAG 2.2 AA). Plus a JSON Schema and a sample menu.</p>
+        <p>Files: <code>docs/01</code>–<code>05</code>, <code>docs/examples/</code></p>
+      </li>
+      <li>
+        <h2>Design the expert team</h2>
+        <p>A roster of 12 experts, a skill matrix and who leads what: an orchestrator, a meta-agent builder, a software architect, mobile/PWA, security, Agent Console and Netlify engineers, a QA engineer, an Apple Liquid Glass UI designer (Sable), an Apple HIG UX designer (Wren), a menu data and nutrition steward, and a bilingual English/Miami-Spanish editor.</p>
+        <p>File: <code>docs/expert-roster.md</code></p>
+      </li>
+      <li>
+        <h2>Record decisions, then create the agents and skills</h2>
+        <p>The lead decisions went into <code>docs/decisions.md</code> (Netlify Free plan, Approve commits straight to <code>main</code>, a fine-grained GitHub token, USDA estimates staff-only, prices shown before tax). Then 12 subagent files with a model, tools, personality and system prompt, 32 skills each preloaded through the agent's <code>skills:</code> list, and <code>CLAUDE.md</code> with the team's rules: only the orchestrator starts other agents, and every handoff goes through it.</p>
+        <p>Files: <code>.claude/agents/*.md</code>, <code>.claude/skills/*/SKILL.md</code>, <code>CLAUDE.md</code></p>
+      </li>
+      <li>
+        <h2>Give every agent its own knowledge</h2>
+        <p>Each agent got <code>knowledge/&lt;agent&gt;/</code>: reference notes taken from the official documentation (Claude API, GitHub REST, Netlify, OWASP, MDN, web.dev, Apple HIG, Playwright, FDA, USDA, W3C), each with its source link and fetch date, and two or three worked examples. All 20 runnable examples were run and pass (<code>cd knowledge &amp;&amp; npm run examples</code>). Every agent file now starts with "Before you answer: read your knowledge folder first".</p>
+      </li>
+      <li>
+        <h2>Build the web Agent Console (this site)</h2>
+        <p>The prompt asked for a web app to talk to the experts: a sidebar of every agent with its name, personality and model, a chat window, an "Ask the whole team" option routed through the orchestrator, the agents and knowledge read at build time, the Claude call in a Netlify Function so the key never reaches the browser, a <code>netlify.toml</code> so Netlify builds it with no extra settings, and a README with deploy steps. It follows our own architecture: Vite + TypeScript, Netlify Functions, the staff Console at <code>/staff/agents/</code>.</p>
+      </li>
+      <li>
+        <h2>Deploy on Netlify</h2>
+        <p>Import the GitHub repo in Netlify, add <code>ANTHROPIC_API_KEY</code> as a secret environment variable, and deploy. The README has the exact steps, including the optional staff password.</p>
+      </li>
+    </ol>
+
+    <h2>How it works</h2>
+<pre><code>Build (netlify.toml → npm run build)
+  scripts/build-agents.ts   .claude/agents/*.md frontmatter      → public/agents.json  (public: names, roles, models)
+  scripts/build-prompts.ts  agent body + skills + knowledge/ +
+                            CLAUDE.md + docs/decisions.md        → netlify/lib/prompts.generated.json (server only)
+  vite build                index, /staff/agents, /resources, /guide → dist/
+
+Browser                                   Netlify Function (key in env var)          Claude API
+  /staff/agents/  ── POST /api/agents/chat ──►  agents-chat.mts ── stream ──►  Opus / Sonnet / Haiku 5.5
+                  ◄── NDJSON text stream ─────  (rate limit 30/min/IP, 50 s cap)
+</code></pre>
+
+    <h3>"Ask the whole team"</h3>
+    <ol>
+      <li><strong>Plan.</strong> The orchestrator (Opus) reads the question and returns a JSON plan using structured outputs: 2–4 experts, a task for each, and which review gate should check them.</li>
+      <li><strong>Experts in parallel.</strong> The browser asks each chosen expert at the same time; you watch every answer stream in its own card.</li>
+      <li><strong>Review gate.</strong> The software architect, security engineer or QA engineer (the review gates in <code>CLAUDE.md</code>) stress-tests the answers and lists blockers with fixes.</li>
+      <li><strong>Synthesis.</strong> The orchestrator combines everything into one answer: Answer, Risks, Next steps with owners, Open questions.</li>
+    </ol>
+    <p>Each step is its own short request, so every step stays well inside Netlify's 60-second Function limit.</p>
+
+    <h3>What each agent knows</h3>
+    <p>An agent's system prompt is its own <code>.claude/agents</code> file, the SKILL.md of every skill it preloads, every note and example in its knowledge folder, and the shared <code>CLAUDE.md</code> and decisions log. These are long and identical on every request, so they're sent with <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a>, and repeat questions cost a fraction of the first.</p>
+
+    <h3>Safety rails</h3>
+    <ul>
+      <li>The API key is read only inside the Function. The browser never chooses the model: the server maps the agent's frontmatter (<code>opus</code>, <code>sonnet</code>, <code>haiku</code>) to a model id.</li>
+      <li>Optional staff password (scrypt hash) with a signed, HttpOnly, SameSite=Strict cookie; same-origin checks on every POST.</li>
+      <li>Netlify rate limits on the chat and login endpoints (the two rules the Free plan allows), and caps on message size and answer length.</li>
+      <li>In the Console, agents have no tools: they can advise and propose, but nothing changes without a person. No allergy or medical advice, no tax math.</li>
+    </ul>
+
+    <h2>Run it yourself</h2>
+<pre><code>npm install
+npm test
+npm run build
+npx netlify dev      # site + Functions on http://localhost:8888, reads ANTHROPIC_API_KEY from your environment</code></pre>
+
+    <footer class="site-footer">
+      <p>Miami Coffee Shop Menu · a Netlify PWA with a 12-agent Claude team. AI agents can be wrong: general information only, not allergy, medical, legal or tax advice. Allergy questions: <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies" target="_blank" rel="noopener noreferrer">FDA Food Allergies</a>.</p>
+      <p><a href="/resources/">Resources</a> · <a href="/guide/">How it was built</a> · <a href="https://github.com/naomild/MiamiCoffeeShop" target="_blank" rel="noopener noreferrer">Source code</a></p>
+    </footer>
+  </main>
+</body>
+</html>
