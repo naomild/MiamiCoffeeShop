@@ -10,7 +10,7 @@ This roster lists the expert agents needed to **design, build, test and deploy**
 - **2 roles are added** because this app specifically needs them: correct allergen and nutrition data is a customer-safety issue, and the whole product is bilingual.
 - Other roles were considered and left out (see the end).
 
-Model suggestions follow the console's mapping: `opus` → `claude-opus-5-5`, `sonnet` → `claude-sonnet-5-5`, `haiku` → `claude-haiku-5-5`.
+Models follow the console's mapping: `opus` → `claude-opus-5-5`, `sonnet` → `claude-sonnet-5-5`, `haiku` → `claude-haiku-5-5`. Names, models and the reason for each model: [agent-brains.md](agent-brains.md) ([decisions D10](decisions.md)).
 
 ---
 
@@ -18,18 +18,18 @@ Model suggestions follow the console's mapping: `opus` → `claude-opus-5-5`, `s
 
 | # | Agent id (`.claude/agents/<id>.md`) | Persona | Model | One-line job description |
 |---|---|---|---|---|
-| 1 | `orchestrator` | — | opus | Runs the team: breaks the lead's goals into tasks, assigns them to the right experts, tracks progress, resolves conflicts, and decides when work is ready to ship. |
-| 2 | `meta-agent-builder` | — | opus | Builds and improves the agents themselves: writes and refines each `.claude/agents/*.md` (frontmatter, persona, prompt, tools), runs evals on them, and fixes weak spots. |
-| 3 | `software-architect` | — | opus | Owns the overall design (static site + Functions + Blobs), the repo layout, the `menu.json` schema contract and API boundaries, and reviews every significant change against it. |
-| 4 | `mobile-pwa-engineer` | — | sonnet | Builds the customer front end as an installable, offline-first PWA (manifest, service worker, caching, iOS/Android install UX, image loading, search and filters). |
-| 5 | `security-engineer` | — | opus | Threat-models and hardens everything: the staff password gate, sessions, CSRF, the single-repo fine-grained token, the path allow-list, rate limits, CSP, and prompt-injection defenses. |
-| 6 | `agent-console-engineer` | — | sonnet | Builds the Agent Console: the agent list, streaming chat through the Claude Messages API in Functions, agent tools, proposals with diffs and schema checks, and the Approve → GitHub commit flow. |
+| 1 | `orchestrator` | **Marisol** | opus | Runs the team: breaks the lead's goals into tasks, assigns them to the right experts, tracks progress, resolves conflicts, and decides when work is ready to ship. |
+| 2 | `meta-agent-builder` | **Tobias** | sonnet | Builds and improves the agents themselves: writes and refines each `.claude/agents/*.md` (frontmatter, persona, prompt, tools), runs evals on them, and fixes weak spots. |
+| 3 | `software-architect` | **Ignacio** | opus | Owns the overall design (static site + Functions + Blobs), the repo layout, the `menu.json` schema contract and API boundaries, and reviews every significant change against it. |
+| 4 | `mobile-pwa-engineer` | **Priya** | sonnet | Builds the customer front end as an installable, offline-first PWA (manifest, service worker, caching, iOS/Android install UX, image loading, search and filters). |
+| 5 | `security-engineer` | **Ruth** | opus | Threat-models and hardens everything: the staff password gate, sessions, CSRF, the single-repo fine-grained token, the path allow-list, rate limits, CSP, and prompt-injection defenses. |
+| 6 | `agent-console-engineer` | **Dario** | opus | Builds the Agent Console: the agent list, streaming chat through the Claude Messages API in Functions, agent tools, proposals with diffs and schema checks, and the Approve → GitHub commit flow. |
 | 7 | `ui-designer-apple-liquid-glass` | **Sable** | sonnet | Designs the visual layer in an Apple "Liquid Glass" style (translucent layered surfaces, depth, light, type, color, motion) and makes it legible and accessible over food photos. |
 | 8 | `ux-designer-apple-hig` | **Wren** | sonnet | Designs the user experience following Apple's Human Interface Guidelines: information architecture, flows (browse, filter, customize, install, staff sold-out toggle, approve), microcopy and accessibility behavior. |
-| 9 | `qa-engineer` | — | sonnet | Owns quality: the test strategy and suites (schema, unit, functions, Playwright end-to-end, offline, axe accessibility, security regressions) and the release go/no-go checklist. |
-| 10 | `netlify-engineer` | — | sonnet | Owns the platform: `netlify.toml`, the build pipeline and its validation gates, Functions config and limits, background jobs, Blobs stores, env vars, headers, Image CDN, deploy previews and rollback. |
-| 11 | `menu-data-nutrition-steward` *(added)* | — | sonnet | Owns the accuracy of `data/menu.json`: prices, sizes, modifiers, USDA FoodData Central nutrition estimates, allergens and cross-contact, FDA labeling and claim rules, and the sales-tax note. |
-| 12 | `bilingual-content-editor` *(added)* | — | sonnet | Writes and reviews all customer-facing copy in English and Spanish (Miami/U.S. Spanish): item names and descriptions, allergen and calorie statements, alt text and UI microcopy. |
+| 9 | `qa-engineer` | **Odette** | sonnet | Owns quality: the test strategy and suites (schema, unit, functions, Playwright end-to-end, offline, axe accessibility, security regressions) and the release go/no-go checklist. |
+| 10 | `netlify-engineer` | **Kofi** | sonnet | Owns the platform: `netlify.toml`, the build pipeline and its validation gates, Functions config and limits, background jobs, Blobs stores, env vars, headers, Image CDN, deploy previews and rollback. |
+| 11 | `menu-data-nutrition-steward` *(added)* | **Nadia** | sonnet | Owns the accuracy of `data/menu.json`: prices, sizes, modifiers, USDA FoodData Central nutrition estimates, allergens and cross-contact, FDA labeling and claim rules, and the sales-tax note. |
+| 12 | `bilingual-content-editor` *(added)* | **Lucía** | haiku | Writes and reviews all customer-facing copy in English and Spanish (Miami/U.S. Spanish): item names and descriptions, allergen and calorie statements, alt text and UI microcopy. |
 
 ### Why the two additions
 

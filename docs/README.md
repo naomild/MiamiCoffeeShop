@@ -18,6 +18,7 @@ Context for the team of expert agents that will design, build, test and deploy *
 | 5 | [05-testing-and-accessibility.md](05-testing-and-accessibility.md) | Test layers (Ajv, Vitest, MSW, Playwright, axe, Lighthouse), Agent Console security tests, WCAG 2.2 AA: card semantics, contrast with glass surfaces, alt text, text sizes, allergens not conveyed by color alone, `lang` attributes |
 | — | [../README.md](../README.md) | **Agent Console v1** (decision D9): what's built, how to run it locally and how to deploy it on Netlify. |
 | — | [../knowledge/](../knowledge/README.md) | Each agent's own knowledge folder (decision D8): `docs/` notes from official documentation with source links, and tested `examples/`. Agents read it first; these docs still win. |
+| — | [agent-brains.md](agent-brains.md) | Each agent's first name, model (opus / sonnet / haiku), why that model, personality and knowledge folder (decision D10). |
 | — | [expert-roster.md](expert-roster.md) | The 12 expert agents (10 required + 2 added), one-line job descriptions, the shared-skills catalogue and matrix, phase ownership and per-agent Console permissions. Built as `.claude/agents/` + `.claude/skills/` (see the root `CLAUDE.md`). |
 
 ## Key decisions at a glance

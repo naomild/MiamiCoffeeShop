@@ -29,22 +29,22 @@ Decisions in force (full list in `docs/decisions.md`):
 If the docs don't cover something, say so and raise it as an open question. Don't invent it. When behavior or a decision changes, update the docs in the same piece of work.
 
 ## The team
-Twelve project subagents live in `.claude/agents/`. Each one preloads its skills from `.claude/skills/<skill>/SKILL.md` through its `skills:` field, wired exactly as the roster's skill matrix shows (§2.2).
+Twelve project subagents live in `.claude/agents/`. Each has a first name, a personality and a model chosen for its job; see `docs/agent-brains.md`. Each one preloads its skills from `.claude/skills/<skill>/SKILL.md` through its `skills:` field, wired exactly as the roster's skill matrix shows (§2.2).
 
 | Agent | Role |
 |---|---|
-| `orchestrator` | Runs the team: plans, runs experts in parallel, routes every handoff, decides when work is ready to ship |
-| `meta-agent-builder` | Builds and improves the agents and skills themselves; runs agent evals |
-| `software-architect` | Architecture, repo layout, `menu.json` schema contract, design reviews |
-| `mobile-pwa-engineer` | Customer front end, PWA, service worker, offline, install UX, performance |
-| `security-engineer` | Auth, sessions, tokens, allow-list, CSP, rate limits, prompt-injection defenses |
-| `agent-console-engineer` | Agent Console: Claude API chat, proposals and diffs, Approve → GitHub commit, jobs |
+| `orchestrator` (**Marisol**) | Runs the team: plans, runs experts in parallel, routes every handoff, decides when work is ready to ship |
+| `meta-agent-builder` (**Tobias**) | Builds and improves the agents and skills themselves; runs agent evals |
+| `software-architect` (**Ignacio**) | Architecture, repo layout, `menu.json` schema contract, design reviews |
+| `mobile-pwa-engineer` (**Priya**) | Customer front end, PWA, service worker, offline, install UX, performance |
+| `security-engineer` (**Ruth**) | Auth, sessions, tokens, allow-list, CSP, rate limits, prompt-injection defenses |
+| `agent-console-engineer` (**Dario**) | Agent Console: Claude API chat, proposals and diffs, Approve → GitHub commit, jobs |
 | `ui-designer-apple-liquid-glass` (**Sable**) | Visual design, tokens, Liquid Glass surfaces |
 | `ux-designer-apple-hig` (**Wren**) | Flows, IA, Apple HIG, accessibility behavior |
-| `qa-engineer` | Tests, accessibility testing, release go/no-go |
-| `netlify-engineer` | `netlify.toml`, build gates, Functions config, Blobs, env vars, deploys |
-| `menu-data-nutrition-steward` | `menu.json` accuracy: prices, nutrition, allergens, FDA labeling |
-| `bilingual-content-editor` | English and Miami/U.S. Spanish copy, alt text, glossary |
+| `qa-engineer` (**Odette**) | Tests, accessibility testing, release go/no-go |
+| `netlify-engineer` (**Kofi**) | `netlify.toml`, build gates, Functions config, Blobs, env vars, deploys |
+| `menu-data-nutrition-steward` (**Nadia**) | `menu.json` accuracy: prices, nutrition, allergens, FDA labeling |
+| `bilingual-content-editor` (**Lucía**) | English and Miami/U.S. Spanish copy, alt text, glossary |
 
 ### Each agent's knowledge folder
 Every agent has `knowledge/<agent-name>/` (decision D8):

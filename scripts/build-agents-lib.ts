@@ -26,9 +26,9 @@ export function roleFrom(description: string): string {
   return first.length <= 70 ? first : first.slice(0, 67).trimEnd() + "…";
 }
 
-/** "Sable: calm, exacting…" → "Sable"; otherwise "software-architect" → "Software Architect". */
+/** "Sable: calm, exacting…" → "Sable" (any first name, accents included: "Lucía"); otherwise "software-architect" → "Software Architect". */
 export function displayNameFrom(name: string, personality: string): string {
-  const persona = /^([A-Z][a-z]+):\s/.exec(personality)?.[1];
+  const persona = /^(\p{Lu}\p{Ll}+):\s/u.exec(personality)?.[1];
   const title = name
     .split("-")
     .map((w) => (["ui", "ux", "pwa", "qa"].includes(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))

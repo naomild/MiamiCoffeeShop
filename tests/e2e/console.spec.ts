@@ -31,13 +31,14 @@ test("lists the team with names, roles and model badges", async ({ page, isMobil
   const nav = page.getByRole("navigation", { name: "Agents" });
   await expect(nav.getByRole("button")).toHaveCount(13); // 12 agents + Ask the whole team
   await expect(nav.getByRole("button", { name: /Sable/ })).toContainText("sonnet");
-  await expect(nav.getByRole("button", { name: /Orchestrator/ })).toContainText("opus");
+  await expect(nav.getByRole("button", { name: /Marisol/ })).toContainText("opus");
+  await expect(nav.getByRole("button", { name: /Lucía/ })).toContainText("haiku");
 });
 
 test("one-on-one chat streams an answer", async ({ page }) => {
   await mockApi(page);
   await page.goto("/staff/agents/#qa-engineer");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("QA Engineer");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Odette");
   await page.getByLabel("Your message").fill("What's on the release checklist?");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.locator(".msg--assistant")).toContainText("point two");

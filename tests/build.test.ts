@@ -25,6 +25,19 @@ describe("build", () => {
     }
     expect(bundle.shared).toContain("docs/decisions.md");
   });
+  it("docs/agent-brains.md matches every agent's name and model", () => {
+    const md = readFileSync("docs/agent-brains.md", "utf8");
+    const all = JSON.parse(readFileSync("public/agents.json", "utf8")).agents as { id: string; displayName: string; model: string; personality: string }[];
+    for (const a of all) {
+      const row = md.split("\n").find((l) => l.startsWith(`| \`${a.id}\` |`));
+      expect(row, a.id).toBeDefined();
+      const [, , name, model] = row!.split("|").map((c) => c.trim());
+      expect(name, a.id).toBe(a.displayName);
+      expect(model, a.id).toBe(a.model);
+      expect(a.personality.startsWith(`${a.displayName}: `), `${a.id} personality starts with its name`).toBe(true);
+    }
+  });
+
   it("keeps the Free plan's 2 rateLimit rules", () => {
     const dir = "netlify/functions";
     const count = readdirSync(dir).filter((f) => /\.m?ts$/.test(f)).reduce((n, f) => n + (readFileSync(`${dir}/${f}`, "utf8").match(/rateLimit:/g)?.length ?? 0), 0);

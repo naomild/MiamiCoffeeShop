@@ -22,7 +22,7 @@
   </header>
   <main id="content" class="page">
     <h1>How it was built</h1>
-    <p>The whole project was built in <a href="https://code.claude.com/docs/en/sub-agents">Claude Code</a>, one prompt per step, with every result committed to <a href="https://github.com/naomild/MiamiCoffeeShop">GitHub</a>. Each step builds on the files the step before it wrote.</p>
+    <p>The whole project was built in <a href="https://code.claude.com/docs/en/sub-agents">Claude Code</a>, one prompt per step, with every result committed to <a href="https://github.com/naomild/MiamiCoffeeShop">GitHub</a>. Each step builds on the files the step before it wrote. (The steps are listed in a logical order; the brains step came after the Console was first built.)</p>
 
     <ol class="steps">
       <li>
@@ -43,6 +43,10 @@
       <li>
         <h2>Give every agent its own knowledge</h2>
         <p>Each agent got <code>knowledge/&lt;agent&gt;/</code>: reference notes taken from the official documentation (Claude API, GitHub REST, Netlify, OWASP, MDN, web.dev, Apple HIG, Playwright, FDA, USDA, W3C), each with its source link and fetch date, and two or three worked examples. All 20 runnable examples were run and pass (<code>cd knowledge &amp;&amp; npm run examples</code>). Every agent file now starts with "Before you answer: read your knowledge folder first".</p>
+      </li>
+      <li>
+        <h2>Give every agent a brain and a personality</h2>
+        <p>Each agent got a first name, a personality that fits its job, and a model picked for the work: <strong>Opus</strong> for hard reasoning and costly mistakes (Marisol the orchestrator, Ignacio the architect, Ruth on security, Dario on the Agent Console), <strong>Sonnet</strong> for everyday engineering and design, and <strong>Haiku</strong> for small, well-defined jobs (Lucía, the bilingual editor, with the menu steward reviewing allergen wording). The table is in <a href="https://github.com/naomild/MiamiCoffeeShop/blob/main/docs/agent-brains.md">docs/agent-brains.md</a>.</p>
       </li>
       <li>
         <h2>Build the web Agent Console (this site)</h2>

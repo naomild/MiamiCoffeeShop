@@ -6,7 +6,7 @@ An installable, offline-capable, English/Spanish menu for our Miami coffee shop,
 
 ## What the web app does
 
-- **Sidebar of the whole team**: all 12 agents grouped by area, each with name, role, model badge (opus / sonnet) and personality.
+- **Sidebar of the whole team**: all 12 agents grouped by area, each with a first name (Marisol, Ignacio, Sable, Lucía…), role, model badge (opus / sonnet / haiku) and personality. See [docs/agent-brains.md](docs/agent-brains.md).
 - **One-on-one chat** with any agent, streamed as it's written. Each agent knows its own agent file, its preloaded skills and its `knowledge/<agent>/` folder.
 - **Ask the whole team**: the orchestrator picks 2–4 experts, they answer **in parallel** (you watch each one work), a review gate (software architect, security engineer or QA engineer) stress-tests the answers, and the orchestrator writes one answer with **Answer, Risks, Next steps (with owners) and Open questions**.
 - **Voice**: "Listen" reads any answer aloud; the 🎤 button dictates a question where the browser supports speech recognition.
@@ -75,7 +75,7 @@ npx netlify dev                   # http://localhost:8888/staff/agents/
 
 ## Cost and limits
 
-- Agents run on **Claude Opus 5.5** (`opus`) or **Claude Sonnet 5.5** (`sonnet`), as set in each agent's frontmatter. The server maps the name to the model; the browser can't choose.
+- Agents run on **Claude Opus 5.5** (`opus`: orchestrator, architect, security, Agent Console engineer), **Claude Sonnet 5.5** (`sonnet`: most of the team) or **Claude Haiku 5.5** (`haiku`: the bilingual editor), as set in each agent's frontmatter ([docs/agent-brains.md](docs/agent-brains.md)). The server maps the name to the model; the browser can't choose.
 - Each agent's system prompt (agent file + skills + knowledge, about 50–85k characters) is sent with **prompt caching**, so follow-up questions within a few minutes read it from the cache at a fraction of the price.
 - An "Ask the whole team" run makes about 5–7 calls (plan, 2–4 experts, review, synthesis). Each call is capped (`max_tokens` 1,500–4,000) and stopped at 50 seconds to stay within Netlify's 60-second Function limit.
 - Rate limits (Netlify, per IP): 30 chat calls and 10 login attempts per minute. These are the two rules the Netlify Free plan allows.

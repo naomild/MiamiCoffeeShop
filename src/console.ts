@@ -155,7 +155,7 @@ function renderHeader() {
   const t = el("div", { class: "chat-head__text" });
   const h = el("h1", { class: "chat-head__name" }, a.displayName + " ");
   h.append(modelBadge(a.model));
-  t.append(h, el("p", { class: "chat-head__role" }, a.role), el("p", { class: "chat-head__personality" }, `“${a.personality.replace(/^[A-Z][a-z]+:\s*/, "")}”`));
+  t.append(h, el("p", { class: "chat-head__role" }, a.role), el("p", { class: "chat-head__personality" }, `“${a.personality.replace(/^\p{Lu}\p{Ll}+:\s*/u, "")}”`));
   const details = el("details", { class: "knows" });
   details.append(el("summary", {}, `Knows: ${a.skills.length} skills · ${a.knowledge.length} knowledge files`));
   const sk = el("p", {}, "Skills: ");

@@ -22,9 +22,9 @@ type Bundle = { shared: string; agents: Record<string, { model: string; system: 
 const prompts = bundle as Bundle;
 const AGENT_IDS = Object.keys(prompts.agents);
 const EXPERT_IDS = AGENT_IDS.filter((id) => id !== ORCHESTRATOR);
-const ROSTER = (agentsList as { agents: { id: string; role: string }[] }).agents
+const ROSTER = (agentsList as { agents: { id: string; displayName: string; role: string }[] }).agents
   .filter((a) => a.id !== ORCHESTRATOR)
-  .map((a) => `- ${a.id}: ${a.role}`)
+  .map((a) => `- ${a.id} (${a.displayName}): ${a.role}`)
   .join("\n");
 
 const DEADLINE_MS = 50_000; // stop before Netlify's 60 s synchronous limit
