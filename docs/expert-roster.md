@@ -2,12 +2,12 @@
 
 **Project decision (fixed):** MiamiCoffeeShop is a **PWA on Netlify**: a static front end, **Netlify Functions** for the Claude and GitHub calls, and **no other servers**. State that changes without a redeploy lives in Netlify Blobs. See [03-architecture.md](03-architecture.md).
 
-**Built:** the agents are in `.claude/agents/` and the skills in `.claude/skills/` (S1–S32 are named in each skill's footer). How they work together is in the root `CLAUDE.md`.
+**Built:** the agents are in `.claude/agents/` and the skills in `.claude/skills/` (S1–S34 are named in each skill's footer). How they work together is in the root `CLAUDE.md`.
 
 This roster lists the expert agents needed to **design, build, test and deploy** the app and to **run its Agent Console**. Each agent becomes a file in `.claude/agents/<id>.md`, which the Agent Console lists ([04](04-agent-console-and-security.md) §4.1).
 
 - **10 roles are required** by the project lead.
-- **2 roles are added** because this app specifically needs them: correct allergen and nutrition data is a customer-safety issue, and the whole product is bilingual.
+- **3 roles are added** because this app specifically needs them: correct allergen and nutrition data is a customer-safety issue, the whole product is bilingual, and staff sign-in and roles (Supabase Auth) decide who may approve commits to `main`.
 - Other roles were considered and left out (see the end).
 
 Models follow the console's mapping: `opus` → `claude-opus-5-5`, `sonnet` → `claude-sonnet-5-5`, `haiku` → `claude-haiku-5-5`. Names, models and the reason for each model: [agent-brains.md](agent-brains.md) ([decisions D10](decisions.md)).
@@ -30,6 +30,7 @@ Models follow the console's mapping: `opus` → `claude-opus-5-5`, `sonnet` → 
 | 10 | `netlify-engineer` | **Kofi** | sonnet | Owns the platform: `netlify.toml`, the build pipeline and its validation gates, Functions config and limits, background jobs, Blobs stores, env vars, headers, Image CDN, deploy previews and rollback. |
 | 11 | `menu-data-nutrition-steward` *(added)* | **Nadia** | sonnet | Owns the accuracy of `data/menu.json`: prices, sizes, modifiers, USDA FoodData Central nutrition estimates, allergens and cross-contact, FDA labeling and claim rules, and the sales-tax note. |
 | 12 | `bilingual-content-editor` *(added)* | **Lucía** | haiku | Writes and reviews all customer-facing copy in English and Spanish (Miami/U.S. Spanish): item names and descriptions, allergen and calorie statements, alt text and UI microcopy. |
+| 13 | `supabase-auth-engineer` *(added)* | **Inés** | opus | Owns staff sign-in with Supabase Auth: the browser client (publishable key only), sign-up, log-in, log-out, forgot password and Google, redirect URLs, server-side access-token verification (JWKS, issuer, audience, expiry), the `profiles` table with row level security, and owner-only `super_admin` assignment. |
 
 ### Why the two additions
 
@@ -91,13 +92,15 @@ Legend: **●** = owner (primary skill), **○** = shares the skill (uses it reg
 | S30 | **Performance and images** | Core Web Vitals budgets, Lighthouse CI, responsive `srcset` via the Image CDN, lazy loading, bundle size | mobile-pwa-engineer | netlify-engineer, ui-designer-apple-liquid-glass, qa-engineer |
 | S31 | **Code review and Git workflow** | Small reviewable changes, commit messages, reading diffs, following `docs/` decisions | software-architect | orchestrator, mobile-pwa-engineer, agent-console-engineer, netlify-engineer, security-engineer, qa-engineer, meta-agent-builder |
 | S32 | **Project documentation literacy** | Reading and keeping current `docs/` 01–05, this roster, schema docs | orchestrator | **all agents** |
+| S33 | **Supabase Auth** | Browser client with the publishable key, sign-up, log-in, log-out, forgot password, Google, redirect URLs, server-side token verification (JWKS, issuer, audience, expiry), role check per request | supabase-auth-engineer | security-engineer, agent-console-engineer |
+| S34 | **Row level security** | `profiles` table linked to `auth.users`, owner-only policies, role protection, column privileges, the new-user trigger, owner-only `super_admin` | supabase-auth-engineer | security-engineer, software-architect |
 
 ### 2.2 Matrix view (agent × skill)
 
-Columns: **Orc** orchestrator · **Meta** meta-agent-builder · **Arch** software-architect · **PWA** mobile-pwa-engineer · **Sec** security-engineer · **Con** agent-console-engineer · **Sable** ui-designer-apple-liquid-glass · **Wren** ux-designer-apple-hig · **QA** qa-engineer · **Net** netlify-engineer · **Data** menu-data-nutrition-steward · **i18n** bilingual-content-editor
+Columns: **Orc** orchestrator · **Meta** meta-agent-builder · **Arch** software-architect · **PWA** mobile-pwa-engineer · **Sec** security-engineer · **Con** agent-console-engineer · **Sable** ui-designer-apple-liquid-glass · **Wren** ux-designer-apple-hig · **QA** qa-engineer · **Net** netlify-engineer · **Data** menu-data-nutrition-steward · **i18n** bilingual-content-editor · **Auth** supabase-auth-engineer
 
-| Skill | Orc | Meta | Arch | PWA | Sec | Con | Sable | Wren | QA | Net | Data | i18n |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Skill | Orc | Meta | Arch | PWA | Sec | Con | Sable | Wren | QA | Net | Data | i18n | Auth |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1 Orchestration and planning | ● | ○ | ○ | | | | | | | | | |
 | S2 Agent design / prompts | ○ | ● | | | ○ | ○ | | | | | | |
 | S3 Agent evaluation | ○ | ● | | | | | | | ○ | | | |
