@@ -1,0 +1,4 @@
+# Standalone static site: no build step. In Netlify, set the base directory to "weather".
+[build]
+  publish = "."
+  command = ""

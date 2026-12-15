@@ -1,0 +1,104 @@
+:root {
+  --glass: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --text: #fff;
+  --muted: rgba(255, 255, 255, 0.75);
+  --radius: 22px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { min-height: 100vh; background: #0f2747; }
+
+/* Sky gradient; app.js swaps the class for day / night / clouds / rain */
+.bg {
+  position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 20% 10%, #6fb6ff 0%, transparent 50%),
+              radial-gradient(circle at 85% 30%, #a98bff 0%, transparent 45%),
+              linear-gradient(160deg, #2d7ff9, #1b3a6b);
+  transition: background 0.6s ease;
+}
+.bg.night  { background: radial-gradient(circle at 80% 10%, #3b4f8f 0%, transparent 45%), linear-gradient(160deg, #141a3a, #05070f); }
+.bg.clouds { background: radial-gradient(circle at 30% 10%, #a9b8cc 0%, transparent 50%), linear-gradient(160deg, #6c7f99, #34425a); }
+.bg.rain   { background: radial-gradient(circle at 70% 0%, #5c7591 0%, transparent 50%), linear-gradient(160deg, #3a4b63, #1a2230); }
+
+.app {
+  max-width: 560px; margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px 32px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Search */
+.search { position: relative; padding: 4px; border-radius: 14px; }
+.search input {
+  width: 100%; padding: 10px 14px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--text); font-size: 17px;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus { outline: 2px solid rgba(255, 255, 255, 0.6); }
+.results {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 10;
+  list-style: none; overflow: hidden; border-radius: 14px;
+  background: rgba(30, 40, 70, 0.75);
+}
+.results button {
+  width: 100%; text-align: left; padding: 12px 16px; border: 0;
+  background: none; color: var(--text); font-size: 16px; cursor: pointer;
+}
+.results button:hover, .results button:focus { background: rgba(255, 255, 255, 0.15); outline: none; }
+.results small { color: var(--muted); }
+
+/* Current conditions */
+.now { text-align: center; padding: 24px 0 8px; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2); }
+.now h1 { font-size: 34px; font-weight: 500; }
+.temp { font-size: 96px; font-weight: 200; line-height: 1; margin-left: 0.15em; }
+.cond { font-size: 20px; color: var(--muted); margin-top: 4px; }
+.hilo { font-size: 18px; margin-top: 2px; }
+
+/* Cards */
+.card { padding: 14px 16px; }
+h2 {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); padding-bottom: 10px; margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.hourly { display: flex; gap: 18px; overflow-x: auto; list-style: none; padding-bottom: 4px; scrollbar-width: none; }
+.hourly::-webkit-scrollbar { display: none; }
+.hourly li { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 44px; font-size: 15px; }
+.icon { font-size: 24px; }
+
+.daily { list-style: none; }
+.daily li {
+  display: grid; grid-template-columns: 56px 32px 40px 1fr 40px; align-items: center; gap: 8px;
+  padding: 10px 0; font-size: 17px;
+}
+.daily li + li { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.daily .lo { color: var(--muted); text-align: right; }
+.bar { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); position: relative; }
+.bar span { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #7fd4ff, #ffd36b, #ff9a5a); }
+
+.details { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tile { padding: 14px 16px; }
+.tile p { font-size: 28px; font-weight: 400; }
+
+.credit { text-align: center; font-size: 13px; color: var(--muted); }
+.credit a { color: var(--text); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: rgba(30, 45, 80, 0.92); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bg { transition: none; } }
